@@ -25,7 +25,10 @@ abstract final class AppTheme {
           error: BaseColors.error,
           surface: BaseColors.surface,
           onSurface: BaseColors.textPrimary,
-          outline: BaseColors.border,
+          // `outline` also colors the thumb of an off Switch, so it must stay
+          // dark; the light hairline color goes in `outlineVariant`.
+          outline: BaseColors.textSecondary,
+          outlineVariant: BaseColors.border,
         );
 
     return ThemeData(
@@ -45,6 +48,23 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         titleTextStyle: FontTheme.titleLarge.copyWith(
           color: BaseColors.textPrimary,
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BaseColors.onPrimary
+              : BaseColors.textSecondary,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BaseColors.primary
+              : BaseColors.border,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : BaseColors.textSecondary,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
