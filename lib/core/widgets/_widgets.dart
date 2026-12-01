@@ -2,6 +2,7 @@ import 'package:bangkyt/core/themes/base_colors.dart';
 import 'package:bangkyt/core/themes/font_theme.dart';
 import 'package:flutter/material.dart';
 
+part 'empty_state.dart';
 part 'exercise_card.dart';
 part 'feedback_banner.dart';
 part 'feedback_tone.dart';
