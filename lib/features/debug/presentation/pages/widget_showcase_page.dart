@@ -117,15 +117,16 @@ class _WidgetShowcasePageState extends State<WidgetShowcasePage> {
               ),
             ],
           ),
-          const _Section(
+          _Section(
             title: 'Keadaan kosong',
             children: [
               SizedBox(
-                height: 260,
+                height: 340,
                 child: EmptyState(
                   title: 'Belum ada latihan',
                   message: 'Latihan hari ini akan muncul di sini.',
                   actionLabel: 'Muat ulang',
+                  onAction: _onPressed,
                 ),
               ),
             ],

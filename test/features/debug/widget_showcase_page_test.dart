@@ -18,6 +18,33 @@ void main() {
     expect(find.byType(WidgetShowcasePage), findsNothing);
   });
 
+  testWidgets('every section lays out without overflow', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: WidgetShowcasePage()));
+
+    for (final section in [
+      'Tombol',
+      'Kolom teks',
+      'Chip status',
+      'Banner umpan balik',
+      'Kartu latihan',
+      'Keadaan kosong',
+      'Memuat',
+      'Navigasi bawah',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(section),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'section "$section"');
+    }
+
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('loading toggle swaps button labels for spinners', (
     tester,
   ) async {
