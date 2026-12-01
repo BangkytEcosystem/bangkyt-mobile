@@ -1,5 +1,7 @@
 import 'package:bangkyt/core/widgets/_widgets.dart';
+import 'package:bangkyt/features/debug/presentation/pages/_pages.dart';
 import 'package:bangkyt/features/home/presentation/pages/_pages.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,5 +29,11 @@ final GoRouter router = GoRouter(
         ),
       ],
     ),
+    // Debug builds only; the route does not exist in release.
+    if (kDebugMode)
+      GoRoute(
+        path: WidgetShowcasePage.route,
+        builder: (context, state) => const WidgetShowcasePage(),
+      ),
   ],
 );

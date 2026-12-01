@@ -9,8 +9,25 @@ class HomePage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('bangkyt')),
-      body: Center(child: Text('Hari ini', style: textTheme.headlineLarge)),
+      appBar: const MainAppBar(),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Hari ini', style: textTheme.headlineLarge),
+            if (kDebugMode) ...[
+              const SizedBox(height: 24),
+              MainButton(
+                label: 'Galeri widget (debug)',
+                styleType: ButtonStyleType.outlined,
+                expand: false,
+                leftIcon: Icons.widgets_outlined,
+                onPressed: () => context.push(WidgetShowcasePage.route),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
