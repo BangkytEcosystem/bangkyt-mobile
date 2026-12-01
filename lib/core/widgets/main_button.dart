@@ -37,7 +37,7 @@ class MainButton extends StatelessWidget {
     ButtonVariant.danger => BaseColors.onPrimary,
   };
 
-  // Amber text on cream is too faint, so outlined secondary uses a darker shade.
+  // Amber text on white is too faint, so outlined secondary uses a darker shade.
   Color get _outlineColor => switch (variant) {
     ButtonVariant.primary => BaseColors.primary,
     ButtonVariant.secondary => BaseColors.secondary800,

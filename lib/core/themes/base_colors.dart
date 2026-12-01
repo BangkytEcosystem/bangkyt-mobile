@@ -29,10 +29,13 @@ abstract final class BaseColors {
   static const Color secondary900 = Color(0xFF63390A);
   static const Color secondary = secondary500;
 
+  // Brand cream, kept for accents; page background and surfaces are pure white.
+  static const Color cream = Color(0xFFFFF6E5);
+
   // Neutrals.
-  static const Color background = Color(0xFFFFF6E5);
+  static const Color background = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE6DCC8);
+  static const Color border = Color(0xFFDDE3E4);
   static const Color textPrimary = Color(0xFF1E2A2E);
   static const Color textSecondary = Color(0xFF4F5E63);
   static const Color textDisabled = Color(0xFF9AA5A8);
