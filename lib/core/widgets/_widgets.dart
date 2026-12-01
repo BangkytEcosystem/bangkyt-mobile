@@ -6,6 +6,7 @@ part 'empty_state.dart';
 part 'exercise_card.dart';
 part 'feedback_banner.dart';
 part 'feedback_tone.dart';
+part 'loading_view.dart';
 part 'main_button.dart';
 part 'main_text_field.dart';
 part 'status_chip.dart';
