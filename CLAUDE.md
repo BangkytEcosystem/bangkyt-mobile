@@ -96,7 +96,7 @@ Initial exercises: Pose: `shoulder_flexion`, `elbow_flexion`, `forward_reach` (s
 - "Hari ini" shows today's exercises as big cards. One primary button per screen.
 - Session screen: camera preview, simple skeleton overlay, rep counter, target indicator, a stop button always visible.
 - Pre-session checklist: place phone ~1.5-2 m away at chest height, full upper body in frame, good light. Show a live "frame OK" indicator based on landmark visibility.
-- Brand: deep teal `#0F5C63`, amber `#F2A33A`, cream `#FFF6E5`, charcoal `#1E2A2E`. Lowercase wordmark `bangkyt`. Logo file path to be added by the owner.
+- Brand: deep teal `#0F5C63`, amber `#F2A33A`, cream `#FFF6E5` (accent only; page background and surfaces are pure white, owner decision 2026-12-01), charcoal `#1E2A2E`. Lowercase wordmark `bangkyt`. Logo file path to be added by the owner.
 
 ## 8. Metrics and logging
 
