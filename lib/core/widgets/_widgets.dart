@@ -2,5 +2,7 @@ import 'package:bangkyt/core/themes/base_colors.dart';
 import 'package:bangkyt/core/themes/font_theme.dart';
 import 'package:flutter/material.dart';
 
+part 'feedback_tone.dart';
 part 'main_button.dart';
 part 'main_text_field.dart';
+part 'status_chip.dart';
