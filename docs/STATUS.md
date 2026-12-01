@@ -3,7 +3,7 @@
 Last updated: 2026-12-01. Honest record of what works, what is mocked, and known limits. Use it when writing claims for the competition PDF.
 
 ## Works
-- App shell: brand theme (teal/amber/cream/charcoal, large type scale, 56 dp button minimum), go_router, Hive init, debug-only logger.
+- App shell: brand theme (teal/amber/cream/charcoal, Plus Jakarta Sans registered at weights 200-800 with italics, large type scale, 56 dp button minimum), go_router, Hive init, debug-only logger.
 - Release APK builds locally on Flutter 3.47.9 with `minSdk 24`, app id `id.bangkyt.app`, including `camera` and `google_mlkit_pose_detection` (91.1 MB).
 - CI (format, analyze, test, release APK) and tag-triggered release workflow are defined. Neither has run on GitHub yet.
 - Global widgets (`core/widgets`): MainButton, MainTextField, MainAppBar, NavBar, HomeShell, ExerciseCard, FeedbackBanner, StatusChip, EmptyState, LoadingView, each with widget tests. Bottom nav has three tabs.
@@ -16,7 +16,6 @@ Last updated: 2026-12-01. Honest record of what works, what is mocked, and known
 
 ## Mocked / placeholder
 - Home screen is a placeholder ("Hari ini" text only); Riwayat and Profil tabs are empty placeholders.
-- Font: `PlusJakartaSans` is referenced by the theme but the TTFs are not registered yet, so the platform font is used.
 
 ## Not started
 - Pose pipeline, hand engine, Test Mode + CSV, voice feedback, Cermin calibration, summary and consent, sync.

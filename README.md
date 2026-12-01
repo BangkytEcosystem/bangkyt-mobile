@@ -18,4 +18,4 @@ dart format .
 
 ## Fonts
 
-The theme uses Plus Jakarta Sans. Put the TTFs in `assets/fonts/` (`PlusJakartaSans-{Regular,Medium,SemiBold,Bold,ExtraBold}.ttf`) and register them in `pubspec.yaml`.
+The theme uses Plus Jakarta Sans. The TTFs live in `assets/fonts/` and are registered in `pubspec.yaml`.
