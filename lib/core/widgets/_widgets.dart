@@ -10,4 +10,5 @@ part 'loading_view.dart';
 part 'main_app_bar.dart';
 part 'main_button.dart';
 part 'main_text_field.dart';
+part 'nav_bar.dart';
 part 'status_chip.dart';
