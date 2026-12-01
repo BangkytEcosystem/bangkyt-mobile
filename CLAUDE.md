@@ -116,16 +116,19 @@ No landmark coordinates in summaries.
 
 Work top to bottom. Do not start a later step if an earlier gate is red.
 
-1. **Hand spike (about 60 min):** install `mediapipe_vision`, show hand landmarks on a real Android phone, record FPS, test a **release build**. If it fails, try `hand_landmarker`. If both fail within about an hour, stop and report; the Hand Engine becomes a labeled mockup.
-2. **Pose pipeline (P0):** camera -> ML Kit -> `List<Landmark>` -> angle -> rep counter -> on-screen angle and count. Unit tests for geometry and the rep state machine first.
-3. **Test Mode + CSV (P0):** hidden screen (long-press on logo) showing live angle, FPS, a field to enter the ground-truth angle label, and CSV export. Needed for the accuracy study.
-4. **Rules + feedback + voice (P1):** data-driven exercise definitions, Indonesian TTS, compensation checks.
-5. **Cermin calibration (P1):** healthy-side capture and target derivation.
-6. **Hand exercises (P1):** `hand_open_close`, then `thumb_opposition`.
-7. **Summary + local "Hari ini" + consent (P1).**
-8. **Sync with dashboard (P2, only if D2).**
-9. **Polish for demo (P3).**
-   **Checkpoint, Wed Dec 2 12:00:** if step 3 is not done, stop adding features and tell the owner; the ecosystem layer falls back to a mockup.
+Order set by the owner on 2026-12-01 (replaces the earlier hand-spike-first order):
+
+1. **Foundations (thin, ~half a day with step 2):** folder architecture, brand theme, `main.dart`/`app.dart` split, logger, go_router, Hive, CI/CD. End with a release build that includes `camera` + ML Kit, and a throwaway-branch release build with `mediapipe_vision` as an early hand-risk check.
+2. **Global widgets + debug-only widget showcase page.**
+3. **Pose pipeline (P0):** port FisioMate's engine (camera -> ML Kit -> landmarks -> angle -> rep counter -> on-screen angle and count), add compensation checks. Unit tests for geometry and the rep state machine first.
+4. **Hand engine (P1):** `mediapipe_vision` (fallback `hand_landmarker`), `hand_open_close`, then `thumb_opposition`. If both plugins fail within about an hour, stop and report; the Hand Engine becomes a labeled mockup.
+5. **Test Mode + CSV (P0):** hidden screen (long-press on logo) showing live angle, FPS, a field to enter the ground-truth angle label, and CSV export. Needed for the accuracy study.
+6. **Rules + feedback + voice (P1):** data-driven exercise definitions, Indonesian TTS.
+7. **Cermin calibration (P1):** healthy-side capture and target derivation.
+8. **Summary + local "Hari ini" + consent (P1).**
+9. **Sync with dashboard (P2, only if D2).**
+10. **Polish for demo (P3).**
+    **Checkpoint, Fri Dec 4 12:00:** if steps 3 and 5 are not done, stop adding features and tell the owner; the ecosystem layer falls back to a mockup.
 
 ## 10. Testing and quality
 
@@ -148,7 +151,12 @@ dart format .
 
 - Ecosystem: D2 (real thin sync with web dashboard) or D3 (dashboard mockup only). Until decided, keep the local-only repositories and do not add networking code.
 - Flutter version and the target test device.
-- Whether code from the earlier FisioMate project may be reused (the owner is checking with teammates). Until confirmed, write fresh implementations; you may follow the same concepts.
+
+Resolved (2026-12-01):
+
+- FisioMate reuse: the pose engine (`../fisiomate`: pose detection service, angle calculator/catalog, rule evaluator, rep/duration trackers, exercise JSON models, pose painter) may be copied and adapted. Compensation checks, Hand Engine, Cermin, and Test Mode are written fresh.
+- Android `applicationId`/namespace: `id.bangkyt.app`.
+- Cubit states use plain Dart 3 `sealed` classes; no Freezed or code generation.
 - Exact default target percentage and compensation thresholds: placeholders until a clinician reviews them.
 
 ## 13. Working agreements
