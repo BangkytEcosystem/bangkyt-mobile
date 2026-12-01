@@ -68,6 +68,9 @@ class MainButton extends StatelessWidget {
           );
 
     final VoidCallback? effectiveOnPressed = isLoading ? null : onPressed;
+    // Loading keeps the variant colors; only a truly disabled button goes
+    // grey, and it looks the same for every variant.
+    final isDisabled = onPressed == null && !isLoading;
 
     final button = isFilled
         ? FilledButton(
@@ -75,8 +78,12 @@ class MainButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: _background,
               foregroundColor: _onBackground,
-              disabledBackgroundColor: _background.withValues(alpha: 0.5),
-              disabledForegroundColor: _onBackground,
+              disabledBackgroundColor: isLoading
+                  ? _background
+                  : BaseColors.border,
+              disabledForegroundColor: isLoading
+                  ? _onBackground
+                  : BaseColors.textDisabled,
             ),
             child: child,
           )
@@ -84,7 +91,13 @@ class MainButton extends StatelessWidget {
             onPressed: effectiveOnPressed,
             style: OutlinedButton.styleFrom(
               foregroundColor: _outlineColor,
-              side: BorderSide(color: _outlineColor, width: 2),
+              disabledForegroundColor: isLoading
+                  ? _outlineColor
+                  : BaseColors.textDisabled,
+              side: BorderSide(
+                color: isDisabled ? BaseColors.border : _outlineColor,
+                width: 2,
+              ),
             ),
             child: child,
           );

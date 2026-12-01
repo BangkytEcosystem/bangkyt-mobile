@@ -38,7 +38,7 @@ abstract final class BaseColors {
   static const Color border = Color(0xFFDDE3E4);
   static const Color textPrimary = Color(0xFF1E2A2E);
   static const Color textSecondary = Color(0xFF4F5E63);
-  static const Color textDisabled = Color(0xFF9AA5A8);
+  static const Color textDisabled = Color(0xFF6F7C80);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
   // Feedback.

@@ -1,3 +1,4 @@
+import 'package:bangkyt/core/themes/base_colors.dart';
 import 'package:bangkyt/core/widgets/_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,31 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.tap(find.byType(MainButton));
     expect(taps, 0);
+  });
+
+  testWidgets('disabled filled buttons look the same for every variant', (
+    tester,
+  ) async {
+    for (final variant in ButtonVariant.values) {
+      await tester.pumpApp(
+        MainButton(label: 'Mulai', onPressed: null, variant: variant),
+      );
+
+      final style = tester
+          .widget<FilledButton>(find.byType(FilledButton))
+          .style!;
+      const disabled = {WidgetState.disabled};
+      expect(
+        style.foregroundColor!.resolve(disabled),
+        BaseColors.textDisabled,
+        reason: '$variant foreground',
+      );
+      expect(
+        style.backgroundColor!.resolve(disabled),
+        BaseColors.border,
+        reason: '$variant background',
+      );
+    }
   });
 
   testWidgets('disabled when onPressed is null', (tester) async {
