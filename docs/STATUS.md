@@ -4,8 +4,13 @@ Last updated: 2026-12-01. Honest record of what works, what is mocked, and known
 
 ## Works
 - App shell: brand theme (teal/amber/cream/charcoal, large type scale, 56 dp button minimum), go_router, Hive init, debug-only logger.
-- Release APK builds locally on Flutter 3.47.9 with `minSdk 24`, app id `id.bangkyt.app`.
+- Release APK builds locally on Flutter 3.47.9 with `minSdk 24`, app id `id.bangkyt.app`, including `camera` and `google_mlkit_pose_detection` (91.1 MB).
 - CI (format, analyze, test, release APK) and tag-triggered release workflow are defined. Neither has run on GitHub yet.
+
+## Hand engine risk (early check, 2026-12-01)
+- `mediapipe_vision 0.5.0` builds in release **only with `minSdk 28`** (Android 9). With `minSdk 24` its build hook fails with "needs Android 9 (API 28)". CLAUDE.md says 24, which is wrong for this plugin. Decision pending: raise to 28, or use the fallback `hand_landmarker` (not yet checked) to keep 24.
+- With `minSdk 28` the release APK built (146.7 MB, vs 91.1 MB for camera + ML Kit pose only). Not run on a device. Spike lives on local branch `spike/mediapipe-vision` (not merged).
+- `google_mlkit_pose_detection` resolved to 1.0.3; FisioMate uses 0.15.0, so check API differences when porting.
 
 ## Mocked / placeholder
 - Home screen is a placeholder ("Hari ini" text only).
