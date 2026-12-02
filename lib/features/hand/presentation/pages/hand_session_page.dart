@@ -108,8 +108,6 @@ class _RunningView extends StatelessWidget {
           const SizedBox(height: 12),
           _Counter(exercise: exercise, state: state),
           const SizedBox(height: 8),
-          _Diagnostics(state: state),
-          const SizedBox(height: 8),
           MainButton(
             label: 'Berhenti',
             variant: ButtonVariant.danger,
@@ -202,35 +200,6 @@ class _Counter extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// A small line of numbers for checking the hand pipeline on a device: which
-/// hands the model sees (and the raw label), analysed frames per second,
-/// skipped frames and the RGB conversion time. Temporary, until hand
-/// exercises move into Test Mode.
-class _Diagnostics extends StatelessWidget {
-  const _Diagnostics({required this.state});
-
-  final HandSessionRunning state;
-
-  @override
-  Widget build(BuildContext context) {
-    final seen = state.analysis.detectedSides;
-    final sides = seen.isEmpty
-        ? 'tidak ada'
-        : seen.map((s) => s == BodySide.left ? 'kiri' : 'kanan').join(', ');
-    final score = state.analysis.handednessScore;
-
-    return Text(
-      'Terdeteksi: $sides'
-      '${score == null ? '' : ' (${score.toStringAsFixed(2)})'}'
-      '  |  ${state.fps.toStringAsFixed(0)} fps'
-      '  |  lewat ${state.droppedFrames}'
-      '  |  konversi ${state.conversionMs.toStringAsFixed(1)} ms',
-      textAlign: TextAlign.center,
-      style: FontTheme.labelSmall.copyWith(color: BaseColors.textSecondary),
     );
   }
 }

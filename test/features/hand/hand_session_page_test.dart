@@ -168,7 +168,7 @@ void main() {
     expect(find.text('Target 75-100%'), findsOneWidget);
   });
 
-  testWidgets('shows diagnostics for checking the pipeline on a device', (
+  testWidgets('keeps pipeline diagnostics off the patient screen', (
     tester,
   ) async {
     final source = await _pump(tester);
@@ -179,9 +179,10 @@ void main() {
     source.add(handFrame(openHand()));
     await _flush(tester);
 
-    expect(find.textContaining('Terdeteksi: kiri (0.90)'), findsOneWidget);
-    expect(find.textContaining('lewat 3'), findsOneWidget);
-    expect(find.textContaining('konversi 4.2 ms'), findsOneWidget);
+    // They live in Test Mode (Tangan) now.
+    expect(find.textContaining('Terdeteksi'), findsNothing);
+    expect(find.textContaining('lewat'), findsNothing);
+    expect(find.textContaining('konversi'), findsNothing);
   });
 
   testWidgets('shows the failure when the model or camera cannot start', (
