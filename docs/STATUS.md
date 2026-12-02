@@ -15,6 +15,13 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Compensation checks: sideways trunk lean and shoulder elevation (vs. a resting baseline captured in the first ~15 usable frames). Thresholds (0.12 of torso length, 15 degrees) are conservative placeholders, not clinically reviewed.
 - Ported from FisioMate: angle catalog/calculator, detection service, skeleton painter. FisioMate's up/down rule lists were replaced by the threshold counter. Not ported: hold-duration tracker, rule evaluator (rules and feedback come with the JSON step).
 
+## Test Mode + CSV (step 5, code complete, NOT tested on a device)
+- Hidden screen (`/test-mode`), opened by long-pressing the `bangkyt` wordmark on Hari ini. Available in release builds (checked in the release `libapp.so`). Shows raw angle, metric, phase, reps, FPS, lowest landmark confidence and compensation, with a manual ground-truth angle field. Measures through the same `PoseAnalyzer` as the session screen.
+- Recording keeps one row per frame in memory only, stops by itself at 60,000 rows, and writes nothing until the tester taps "Ekspor CSV" (temp file, then the Android share sheet; the previous export is deleted on the next one).
+- CSV columns are the 13 from CLAUDE.md section 8 in order, plus a trailing `ground_truth_angle` (**my addition**: the spec has no column for the study's manual label). `compensation_flag` is `none` or names joined with `|` (`shoulder_elevation`, `trunk_lean`), not a 0/1 flag. `rep_index` is completed reps + 1. `metric_name` carries a `_flexion` suffix for flipped metrics (e.g. `leftElbow_flexion`, value = 180 - included angle). `fps` is measured over a 1 s sliding window. Rows with nobody detected are kept with blank values so dropouts show.
+- Rows hold measured numbers only: no landmark coordinates, no images.
+- Share sheet and CSV export are untested on a device; only the cubit and page are covered by tests with fakes.
+
 ## Hand engine risk (early check, 2026-12-01)
 - `mediapipe_vision 0.5.0` builds in release **only with `minSdk 28`** (Android 9). With `minSdk 24` its build hook fails with "needs Android 9 (API 28)". CLAUDE.md says 24, which is wrong for this plugin. Decision pending: raise to 28, or use the fallback `hand_landmarker` (not yet checked) to keep 24.
 - With `minSdk 28` the release APK built (146.7 MB, vs 91.1 MB for camera + ML Kit pose only). Not run on a device. Spike lives on local branch `spike/mediapipe-vision` (not merged).
@@ -24,7 +31,7 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Hari ini lists the in-code placeholder exercises (no real schedule yet); Riwayat and Profil tabs are empty placeholders.
 
 ## Not started
-- Hand engine, Test Mode + CSV, voice feedback, Cermin calibration, summary and consent, sync.
+- Hand engine, voice feedback, Cermin calibration, summary and consent, sync.
 
 ## Known limitations
 - **No consent screen yet** (CLAUDE.md section 2 requires one before the first session); the session screen is reachable directly. Planned in the summary/consent step.
