@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:bangkyt/core/errors/failure.dart';
-import 'package:bangkyt/core/utils/angle_calculator.dart';
 import 'package:bangkyt/features/exercise/domain/compensation_checker.dart';
+import 'package:bangkyt/features/exercise/domain/pose_analyzer.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
 import 'package:bangkyt/features/exercise/domain/rep_counter.dart';
 import 'package:bangkyt/services/pose_detection_service.dart';
@@ -18,21 +18,17 @@ class SessionCubit extends Cubit<SessionState> {
     required this.exercise,
     BodySide side = BodySide.left,
     CompensationChecker? compensationChecker,
-  }) : _checker = compensationChecker ?? CompensationChecker(),
-       _counter = RepCounter(
-         restBelow: exercise.restBelow,
-         activeAbove: exercise.activeAbove,
+  }) : _analyzer = PoseAnalyzer(
+         exercise: exercise,
+         side: side,
+         compensationChecker: compensationChecker,
        ),
-       super(const SessionInitializing()) {
-    _side = side;
-  }
+       super(const SessionInitializing());
 
   final PoseSource source;
   final PoseExercise exercise;
 
-  final CompensationChecker _checker;
-  final RepCounter _counter;
-  late BodySide _side;
+  final PoseAnalyzer _analyzer;
   StreamSubscription<PoseFrame>? _subscription;
 
   Future<void> start() async {
@@ -42,50 +38,24 @@ class SessionCubit extends Cubit<SessionState> {
       emit(SessionFailed(failure));
       return;
     }
-    emit(SessionRunning(side: _side));
+    emit(
+      SessionRunning(side: _analyzer.side, analysis: _analyzer.analyze(null)),
+    );
     _subscription = source.frames.listen(_onFrame);
   }
 
   void selectSide(BodySide side) {
-    if (side == _side) return;
-    _side = side;
-    _counter.reset();
-    emit(SessionRunning(side: side, baselineReady: _checker.baselineReady));
+    if (side == _analyzer.side) return;
+    _analyzer.selectSide(side);
+    emit(SessionRunning(side: side, analysis: _analyzer.analyze(null)));
   }
 
   void _onFrame(PoseFrame frame) {
-    final pose = frame.pose;
-    if (pose == null) {
-      emit(
-        SessionRunning(
-          side: _side,
-          frame: frame,
-          repCount: _counter.repCount,
-          phase: _counter.phase,
-          baselineReady: _checker.baselineReady,
-        ),
-      );
-      return;
-    }
-
-    final angle = computeAllCatalogAngles(
-      pose.landmarks,
-    )[exercise.angleName(_side)];
-    final metric = angle == null ? null : exercise.metricFrom(angle);
-    _counter.update(metric);
-    final compensation = _checker.check(pose.landmarks);
-
     emit(
       SessionRunning(
-        side: _side,
+        side: _analyzer.side,
         frame: frame,
-        angle: angle,
-        metric: metric,
-        repCount: _counter.repCount,
-        phase: _counter.phase,
-        frameOk: angle != null && compensation.trunkLeanDegrees != null,
-        compensation: compensation.flags,
-        baselineReady: compensation.baselineReady,
+        analysis: _analyzer.analyze(frame.pose),
       ),
     );
   }

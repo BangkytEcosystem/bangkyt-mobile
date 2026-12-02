@@ -17,14 +17,8 @@ final class SessionFailed extends SessionState {
 final class SessionRunning extends SessionState {
   const SessionRunning({
     required this.side,
+    required this.analysis,
     this.frame,
-    this.angle,
-    this.metric,
-    this.repCount = 0,
-    this.phase = RepPhase.unknown,
-    this.frameOk = false,
-    this.compensation = const {},
-    this.baselineReady = false,
   });
 
   final BodySide side;
@@ -32,18 +26,13 @@ final class SessionRunning extends SessionState {
   /// Latest frame, for the skeleton overlay. Null before the first frame.
   final PoseFrame? frame;
 
-  /// Raw joint angle in degrees; null when its landmarks are unusable.
-  final double? angle;
+  final PoseAnalysis analysis;
 
-  /// The angle as the rep counter sees it (flipped for some exercises).
-  final double? metric;
-
-  final int repCount;
-  final RepPhase phase;
-
-  /// True when the tracked joint and the torso are visible enough.
-  final bool frameOk;
-
-  final Set<Compensation> compensation;
-  final bool baselineReady;
+  double? get angle => analysis.angle;
+  double? get metric => analysis.metric;
+  int get repCount => analysis.repCount;
+  RepPhase get phase => analysis.phase;
+  bool get frameOk => analysis.frameOk;
+  Set<Compensation> get compensation => analysis.compensation;
+  bool get baselineReady => analysis.baselineReady;
 }
