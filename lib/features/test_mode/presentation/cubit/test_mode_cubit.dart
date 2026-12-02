@@ -5,6 +5,7 @@ import 'package:bangkyt/core/utils/fps_meter.dart';
 import 'package:bangkyt/features/exercise/domain/compensation_checker.dart';
 import 'package:bangkyt/features/exercise/domain/pose_analyzer.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
+import 'package:bangkyt/features/test_mode/domain/test_csv.dart';
 import 'package:bangkyt/features/test_mode/domain/test_frame_record.dart';
 import 'package:bangkyt/features/test_mode/domain/test_recorder.dart';
 import 'package:bangkyt/services/csv_exporter.dart';
@@ -100,7 +101,7 @@ class TestModeCubit extends Cubit<TestModeState> {
       return const StorageFailure('Belum ada data untuk diekspor.');
     }
     try {
-      await exporter.export(fileName: 'bangkyt_test_$sessionId.csv', csv: csv);
+      await exporter.export(fileName: testCsvFileName(sessionId), csv: csv);
     } on Failure catch (failure) {
       return failure;
     }

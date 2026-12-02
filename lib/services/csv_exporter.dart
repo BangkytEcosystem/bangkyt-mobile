@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bangkyt/core/errors/failure.dart';
+import 'package:bangkyt/features/test_mode/domain/test_csv.dart';
 import 'package:bangkyt/services/logger_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,8 +14,6 @@ abstract interface class CsvExporter {
 /// Writes the CSV to the temp directory and opens the system share sheet.
 /// Used only when the tester taps Export; nothing is written otherwise.
 class ShareCsvExporter implements CsvExporter {
-  static const String _prefix = 'bangkyt_test_';
-
   @override
   Future<void> export({required String fileName, required String csv}) async {
     try {
@@ -40,7 +39,9 @@ class ShareCsvExporter implements CsvExporter {
   Future<void> _deleteStaleExports(Directory dir) async {
     await for (final entity in dir.list()) {
       final name = entity.uri.pathSegments.last;
-      if (entity is File && name.startsWith(_prefix) && name.endsWith('.csv')) {
+      if (entity is File &&
+          name.startsWith(testCsvFilePrefix) &&
+          name.endsWith('.csv')) {
         await entity.delete();
       }
     }

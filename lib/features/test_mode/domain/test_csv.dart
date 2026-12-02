@@ -7,6 +7,12 @@ const String testCsvHeader =
     'metric_value,phase,rep_index,in_target,compensation_flag,'
     'min_landmark_confidence,fps,ground_truth_angle';
 
+/// Start of every exported file name. The exporter also uses it to find and
+/// delete the previous export, so the two must stay the same string.
+const String testCsvFilePrefix = 'bangkyt_test_';
+
+String testCsvFileName(String sessionId) => '$testCsvFilePrefix$sessionId.csv';
+
 String buildTestCsv(Iterable<TestFrameRecord> records) {
   final buffer = StringBuffer()..write('$testCsvHeader\n');
   for (final r in records) {
