@@ -99,6 +99,9 @@ class _RunningView extends StatelessWidget {
                 frame: state.frame,
                 selectedSide: state.side,
                 mirror: cubit.source.isFrontCamera,
+                overlay: cue == null
+                    ? null
+                    : FeedbackBanner(message: cue.$1, tone: cue.$2),
               ),
             ),
           ),
@@ -107,8 +110,6 @@ class _RunningView extends StatelessWidget {
           const SizedBox(height: 8),
           _Diagnostics(state: state),
           const SizedBox(height: 8),
-          if (cue != null) FeedbackBanner(message: cue.$1, tone: cue.$2),
-          if (cue != null) const SizedBox(height: 12),
           MainButton(
             label: 'Berhenti',
             variant: ButtonVariant.danger,

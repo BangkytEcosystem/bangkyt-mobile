@@ -100,14 +100,15 @@ class _RunningView extends StatelessWidget {
                 frame: state.frame,
                 mirror: cubit.source.isFrontCamera,
                 labels: _labels(),
+                overlay: cue == null
+                    ? null
+                    : FeedbackBanner(message: cue.$1, tone: cue.$2),
               ),
             ),
           ),
           const SizedBox(height: 12),
           _Counter(exercise: exercise, state: state),
           const SizedBox(height: 12),
-          if (cue != null) FeedbackBanner(message: cue.$1, tone: cue.$2),
-          if (cue != null) const SizedBox(height: 12),
           MainButton(
             label: 'Berhenti',
             variant: ButtonVariant.danger,

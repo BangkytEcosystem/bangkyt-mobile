@@ -4,6 +4,7 @@ import 'package:bangkyt/core/widgets/_widgets.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
 import 'package:bangkyt/features/hand/domain/hand_exercise.dart';
 import 'package:bangkyt/features/hand/presentation/pages/_pages.dart';
+import 'package:bangkyt/features/hand/presentation/widgets/_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,6 +49,35 @@ Future<void> _flush(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the cue is drawn over the preview and never resizes it', (
+    tester,
+  ) async {
+    final source = await _pump(tester);
+    const noHandCue = 'Dekatkan tangan ke kamera, sekitar 30-50 cm.';
+    final preview = find.byType(HandPreview);
+
+    // Cue showing: no hand yet.
+    expect(find.text(noHandCue), findsOneWidget);
+    final sizeWithCue = tester.getSize(preview);
+
+    // Hand visible and resting: no cue at all.
+    source.add(handFrame(openHand()));
+    await _flush(tester);
+    expect(find.text(noHandCue), findsNothing);
+    expect(tester.getSize(preview), sizeWithCue);
+
+    // A different cue appears; it sits inside the preview's rectangle.
+    source.add(handFrame(fist()));
+    await _flush(tester);
+    expect(tester.getSize(preview), sizeWithCue);
+    final banner = tester.getRect(find.byType(FeedbackBanner));
+    final box = tester.getRect(preview);
+    expect(banner.top, greaterThanOrEqualTo(box.top));
+    expect(banner.bottom, lessThanOrEqualTo(box.bottom));
+    expect(banner.left, greaterThanOrEqualTo(box.left));
+    expect(banner.right, lessThanOrEqualTo(box.right));
+  });
+
   testWidgets(
     'side selector stays full width and 56 dp tall on a 360 dp phone',
     (tester) async {

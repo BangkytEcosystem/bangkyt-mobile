@@ -1,7 +1,9 @@
 import 'package:bangkyt/core/errors/failure.dart';
 import 'package:bangkyt/core/themes/app_theme.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
+import 'package:bangkyt/core/widgets/_widgets.dart';
 import 'package:bangkyt/features/exercise/presentation/pages/_pages.dart';
+import 'package:bangkyt/features/exercise/presentation/widgets/_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,6 +49,33 @@ Future<void> _flush(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the cue is drawn over the preview and never resizes it', (
+    tester,
+  ) async {
+    final source = await _pump(tester);
+    final preview = find.byType(PosePreview);
+
+    // Cue showing: nobody in frame yet.
+    expect(find.byType(FeedbackBanner), findsOneWidget);
+    final sizeWithCue = tester.getSize(preview);
+
+    // Let the resting baseline settle; after that, resting raises no cue.
+    for (var i = 0; i < 20; i++) {
+      await _send(tester, source, 10);
+    }
+    expect(find.byType(FeedbackBanner), findsNothing);
+    expect(tester.getSize(preview), sizeWithCue);
+
+    // Raising the arm brings a cue back, inside the preview rectangle.
+    await _send(tester, source, 90);
+    expect(find.byType(FeedbackBanner), findsOneWidget);
+    expect(tester.getSize(preview), sizeWithCue);
+    final banner = tester.getRect(find.byType(FeedbackBanner));
+    final box = tester.getRect(preview);
+    expect(banner.top, greaterThanOrEqualTo(box.top));
+    expect(banner.bottom, lessThanOrEqualTo(box.bottom));
+  });
+
   testWidgets(
     'side selector stays full width and 56 dp tall on a 360 dp phone',
     (tester) async {

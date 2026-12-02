@@ -10,6 +10,7 @@ class HandPreview extends StatelessWidget {
     required this.selectedSide,
     required this.mirror,
     super.key,
+    this.overlay,
   });
 
   final CameraController? controller;
@@ -17,35 +18,48 @@ class HandPreview extends StatelessWidget {
   final BodySide selectedSide;
   final bool mirror;
 
+  /// Drawn over the bottom of the preview (for example a cue banner). It does
+  /// not take space from the preview, so showing or hiding it never resizes
+  /// the camera view.
+  final Widget? overlay;
+
   @override
   Widget build(BuildContext context) {
     final controller = this.controller;
     final hands = frame?.hands ?? const <DetectedHand>[];
 
+    final picture = controller == null || !controller.value.isInitialized
+        ? const AspectRatio(
+            aspectRatio: 3 / 4,
+            child: ColoredBox(color: Colors.black),
+          )
+        : AspectRatio(
+            aspectRatio: 1 / controller.value.aspectRatio,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CameraPreview(controller),
+                if (hands.isNotEmpty)
+                  CustomPaint(
+                    painter: HandPainter(
+                      hands: hands,
+                      selectedSide: selectedSide,
+                      mirror: mirror,
+                    ),
+                  ),
+              ],
+            ),
+          );
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: controller == null || !controller.value.isInitialized
-          ? const AspectRatio(
-              aspectRatio: 3 / 4,
-              child: ColoredBox(color: Colors.black),
-            )
-          : AspectRatio(
-              aspectRatio: 1 / controller.value.aspectRatio,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CameraPreview(controller),
-                  if (hands.isNotEmpty)
-                    CustomPaint(
-                      painter: HandPainter(
-                        hands: hands,
-                        selectedSide: selectedSide,
-                        mirror: mirror,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+      child: Stack(
+        children: [
+          picture,
+          if (overlay != null)
+            Positioned(left: 12, right: 12, bottom: 12, child: overlay!),
+        ],
+      ),
     );
   }
 }
