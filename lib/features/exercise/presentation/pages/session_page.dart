@@ -100,7 +100,7 @@ class _RunningView extends StatelessWidget {
           const SizedBox(height: 12),
           Expanded(
             child: Center(
-              child: _Preview(
+              child: PosePreview(
                 controller: cubit.source.controller,
                 frame: state.frame,
                 mirror: cubit.source.isFrontCamera,
@@ -152,53 +152,6 @@ class _RunningView extends StatelessWidget {
       return ('Bagus! Pertahankan.', FeedbackTone.good);
     }
     return null;
-  }
-}
-
-class _Preview extends StatelessWidget {
-  const _Preview({
-    required this.controller,
-    required this.frame,
-    required this.mirror,
-    required this.labels,
-  });
-
-  final CameraController? controller;
-  final PoseFrame? frame;
-  final bool mirror;
-  final Map<PoseLandmarkType, String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = this.controller;
-    final pose = frame?.pose;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: controller == null || !controller.value.isInitialized
-          ? const AspectRatio(
-              aspectRatio: 3 / 4,
-              child: ColoredBox(color: Colors.black),
-            )
-          : AspectRatio(
-              aspectRatio: 1 / controller.value.aspectRatio,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CameraPreview(controller),
-                  if (pose != null)
-                    CustomPaint(
-                      painter: PosePainter(
-                        pose: pose,
-                        imageSize: frame!.imageSize,
-                        mirror: mirror,
-                        labels: labels,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-    );
   }
 }
 
