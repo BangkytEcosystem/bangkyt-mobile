@@ -133,12 +133,20 @@ class PoseDetectionService implements PoseSource {
         InputImageRotationValue.fromRawValue(camera.sensorOrientation) ??
         InputImageRotation.rotation0deg;
 
-    final bytes = Uint8List.fromList(
-      image.planes.fold<List<int>>(
-        [],
-        (previous, plane) => previous..addAll(plane.bytes),
-      ),
-    );
+    // With ImageFormatGroup.nv21 the camera plugin already delivers the whole
+    // frame as one plane, so use it as is. Joining planes through a List<int>
+    // copied every frame twice (~6 ms on a desktop, more on a phone).
+    final planes = image.planes;
+    final Uint8List bytes;
+    if (planes.length == 1) {
+      bytes = planes.first.bytes;
+    } else {
+      final builder = BytesBuilder(copy: false);
+      for (final plane in planes) {
+        builder.add(plane.bytes);
+      }
+      bytes = builder.toBytes();
+    }
 
     return InputImage.fromBytes(
       bytes: bytes,
