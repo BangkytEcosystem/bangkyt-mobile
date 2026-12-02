@@ -43,9 +43,10 @@ abstract interface class HandSource {
 
 /// Camera + MediaPipe Hand Landmarker as a single stream of [HandFrame]s.
 ///
-/// Frames go in as raw (unmirrored) camera pixels with the sensor rotation, so
-/// the model's handedness label is the opposite of the person's real hand
-/// (see `sideFromModelLabel`).
+/// Frames go in unmirrored and turned upright by the sensor orientation (done
+/// in the RGB conversion, not by the model), so landmarks are normalised to the
+/// upright picture and the model's handedness label is the opposite of the
+/// person's real hand (see `sideFromModelLabel`).
 class HandDetectionService implements HandSource {
   /// Keep every n-th pixel when converting. The hand model works on a small
   /// crop, so a 720x480 camera frame is sampled down to 360x240.
@@ -165,6 +166,7 @@ class HandDetectionService implements HandSource {
             width: width,
             height: height,
             step: downsample,
+            rotation: rotation,
           );
           _conversionMs = timer.elapsedMicroseconds / 1000;
           return VisionImage.fromPixels(
@@ -175,7 +177,8 @@ class HandDetectionService implements HandSource {
           );
         }),
         timestampMilliseconds: _lastTimestamp,
-        rotationDegrees: rotation,
+        // No rotationDegrees: the picture is already upright, so the
+        // landmarks are normalised to exactly what the model was given.
       );
     } on Object catch (error, stackTrace) {
       LoggerService.e('Hand frame rejected', error, stackTrace);
