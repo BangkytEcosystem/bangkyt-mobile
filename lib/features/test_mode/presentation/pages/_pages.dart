@@ -1,13 +1,22 @@
+import 'package:bangkyt/core/errors/failure.dart';
 import 'package:bangkyt/core/themes/app_theme.dart';
 import 'package:bangkyt/core/themes/base_colors.dart';
 import 'package:bangkyt/core/themes/font_theme.dart';
 import 'package:bangkyt/core/widgets/_widgets.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
 import 'package:bangkyt/features/exercise/presentation/widgets/_widgets.dart';
+import 'package:bangkyt/features/hand/domain/hand_exercise.dart';
+import 'package:bangkyt/features/hand/domain/hand_landmarks.dart';
+import 'package:bangkyt/features/hand/presentation/widgets/_widgets.dart';
+import 'package:bangkyt/features/test_mode/presentation/cubit/hand_test_mode_cubit.dart';
 import 'package:bangkyt/features/test_mode/presentation/cubit/test_mode_cubit.dart';
 import 'package:bangkyt/services/csv_exporter.dart';
+import 'package:bangkyt/services/hand_detection_service.dart';
 import 'package:bangkyt/services/pose_detection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+part 'hand_test_body.dart';
+part 'pose_test_body.dart';
 part 'test_mode_page.dart';
+part 'test_recording_panel.dart';

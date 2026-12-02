@@ -1,284 +1,217 @@
 part of '_pages.dart';
 
-/// Hidden study screen (long-press the wordmark on Hari ini): live readings,
-/// a manual ground-truth angle, and CSV export. Available in release builds.
-class TestModePage extends StatelessWidget {
+/// Which detector Test Mode measures with. One at a time.
+enum TestEngine { pose, hand }
+
+/// Hidden study screen (long-press the "Hari ini" title): live readings, a
+/// manual ground-truth value, and CSV export, for the body or the hand
+/// engine. Available in release builds.
+class TestModePage extends StatefulWidget {
   const TestModePage({
     super.key,
     this.createSource = PoseDetectionService.new,
+    this.createHandSource = HandDetectionService.new,
     this.createExporter = ShareCsvExporter.new,
   });
 
   static const String route = '/test-mode';
 
   final PoseSource Function() createSource;
+  final HandSource Function() createHandSource;
   final CsvExporter Function() createExporter;
 
   @override
+  State<TestModePage> createState() => _TestModePageState();
+}
+
+class _TestModePageState extends State<TestModePage> {
+  TestEngine _engine = TestEngine.pose;
+  bool _switching = false;
+
+  // At most one is non-null, so at most one camera is open.
+  TestModeCubit? _pose;
+  HandTestModeCubit? _hand;
+
+  @override
+  void initState() {
+    super.initState();
+    _pose = _newPose();
+  }
+
+  @override
+  void dispose() {
+    _pose?.close();
+    _hand?.close();
+    super.dispose();
+  }
+
+  TestModeCubit _newPose() => TestModeCubit(
+    source: widget.createSource(),
+    exporter: widget.createExporter(),
+  )..start();
+
+  HandTestModeCubit _newHand() => HandTestModeCubit(
+    source: widget.createHandSource(),
+    exporter: widget.createExporter(),
+  )..start();
+
+  /// Closes the running engine, waits until its camera is released, and only
+  /// then opens the other one: two cameras must never be open together.
+  Future<void> _selectEngine(TestEngine next) async {
+    if (next == _engine || _switching) return;
+    final oldPose = _pose;
+    final oldHand = _hand;
+    setState(() {
+      _switching = true;
+      _pose = null;
+      _hand = null;
+    });
+
+    await oldPose?.close();
+    await oldHand?.close();
+    if (!mounted) return;
+
+    setState(() {
+      _engine = next;
+      _switching = false;
+      switch (next) {
+        case TestEngine.pose:
+          _pose = _newPose();
+        case TestEngine.hand:
+          _hand = _newHand();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          TestModeCubit(source: createSource(), exporter: createExporter())
-            ..start(),
-      child: Scaffold(
-        appBar: const MainAppBar(title: 'Mode Uji', showBack: true),
-        body: SafeArea(
-          child: BlocBuilder<TestModeCubit, TestModeState>(
-            builder: (context, state) => switch (state) {
-              TestModeInitializing() => const LoadingView(
-                message: 'Menyiapkan kamera...',
-              ),
-              TestModeFailed(:final failure) => EmptyState(
-                icon: Icons.videocam_off_outlined,
-                title: 'Kamera tidak dapat dipakai',
-                message: failure.message,
-                actionLabel: 'Kembali',
-                onAction: () => Navigator.of(context).maybePop(),
-              ),
-              TestModeRunning() => _TestModeBody(state: state),
-            },
-          ),
+    return Scaffold(
+      appBar: const MainAppBar(title: 'Mode Uji', showBack: true),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: _selector(),
+            ),
+            Expanded(child: _body()),
+          ],
         ),
       ),
     );
   }
-}
 
-class _TestModeBody extends StatefulWidget {
-  const _TestModeBody({required this.state});
-
-  final TestModeRunning state;
-
-  @override
-  State<_TestModeBody> createState() => _TestModeBodyState();
-}
-
-class _TestModeBodyState extends State<_TestModeBody> {
-  final _groundTruth = TextEditingController();
-
-  @override
-  void dispose() {
-    _groundTruth.dispose();
-    super.dispose();
-  }
-
-  void _applyGroundTruth() {
-    final value = double.tryParse(
-      _groundTruth.text.trim().replaceAll(',', '.'),
+  /// Locked while recording (one recording is one engine) and while
+  /// switching.
+  Widget _selector() {
+    Widget selector({required bool locked}) => _EngineSelector(
+      engine: _engine,
+      locked: locked || _switching,
+      onChanged: _selectEngine,
     );
-    if (value == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Masukkan angka yang valid.')),
+
+    final pose = _pose;
+    final hand = _hand;
+    if (pose != null) {
+      return BlocBuilder<TestModeCubit, TestModeState>(
+        bloc: pose,
+        builder: (_, state) =>
+            selector(locked: state is TestModeRunning && state.recording),
       );
-      return;
     }
-    context.read<TestModeCubit>().setGroundTruth(value);
+    if (hand != null) {
+      return BlocBuilder<HandTestModeCubit, HandTestModeState>(
+        bloc: hand,
+        builder: (_, state) =>
+            selector(locked: state is HandTestModeRunning && state.recording),
+      );
+    }
+    return selector(locked: true);
   }
 
-  void _clearGroundTruth() {
-    _groundTruth.clear();
-    context.read<TestModeCubit>().setGroundTruth(null);
+  Widget _body() {
+    final pose = _pose;
+    final hand = _hand;
+    if (pose != null) {
+      return BlocProvider.value(
+        value: pose,
+        child: BlocBuilder<TestModeCubit, TestModeState>(
+          builder: (context, state) => switch (state) {
+            TestModeInitializing() => const _OpeningCamera(),
+            TestModeFailed(:final failure) => _CameraProblem(failure),
+            TestModeRunning() => _PoseTestBody(state: state),
+          },
+        ),
+      );
+    }
+    if (hand != null) {
+      return BlocProvider.value(
+        value: hand,
+        child: BlocBuilder<HandTestModeCubit, HandTestModeState>(
+          builder: (context, state) => switch (state) {
+            HandTestModeInitializing() => const _OpeningCamera(),
+            HandTestModeFailed(:final failure) => _CameraProblem(failure),
+            HandTestModeRunning() => _HandTestBody(state: state),
+          },
+        ),
+      );
+    }
+    return const _OpeningCamera();
   }
+}
 
-  Future<void> _export() async {
-    final failure = await context.read<TestModeCubit>().exportCsv();
-    if (!mounted || failure == null) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(failure.message)));
-  }
+class _EngineSelector extends StatelessWidget {
+  const _EngineSelector({
+    required this.engine,
+    required this.locked,
+    required this.onChanged,
+  });
+
+  final TestEngine engine;
+  final bool locked;
+  final ValueChanged<TestEngine> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.state;
-    final cubit = context.read<TestModeCubit>();
-    final analysis = state.analysis;
-    final locked = state.recording;
-
-    // A fixed, short list: build everything instead of lazily.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final exercise in poseExercises)
-                ChoiceChip(
-                  label: Text(exercise.nameId),
-                  selected: exercise.id == state.exercise.id,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  onSelected: locked
-                      ? null
-                      : (_) => cubit.selectExercise(exercise),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // SegmentedButton ignores a minimumSize style, so the height comes
-          // from the box.
-          SizedBox(
-            height: AppTheme.minTouchTarget,
-            child: SegmentedButton<BodySide>(
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(textStyle: FontTheme.labelLarge),
-              segments: const [
-                ButtonSegment(value: BodySide.left, label: Text('Kiri')),
-                ButtonSegment(value: BodySide.right, label: Text('Kanan')),
-              ],
-              selected: {state.side},
-              onSelectionChanged: locked
-                  ? null
-                  : (sides) => cubit.selectSide(sides.first),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Center(
-            child: SizedBox(
-              height: 300,
-              child: PosePreview(
-                controller: cubit.source.controller,
-                frame: state.frame,
-                mirror: cubit.source.isFrontCamera,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Stat('Sudut mentah', _number(analysis.angle, 1)),
-              _Stat('Metrik', _number(analysis.metric, 1)),
-              _Stat('Fase', analysis.phase.name),
-              _Stat('Rep', '${analysis.repCount}'),
-              _Stat('FPS', state.fps.toStringAsFixed(1)),
-              _Stat('Keyakinan min', _number(analysis.minLikelihood, 2)),
-              _Stat('Kompensasi', compensationLabel(analysis.compensation)),
-              _Stat('Bingkai', analysis.frameOk ? 'ok' : 'belum'),
-            ],
-          ),
-          const SizedBox(height: 24),
-          MainTextField(
-            label: 'Sudut ukur manual (derajat)',
-            hintText: 'Contoh: 90',
-            controller: _groundTruth,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            state.groundTruthAngle == null
-                ? 'Label aktif: belum ada'
-                : 'Label aktif: ${_plain(state.groundTruthAngle!)}°',
-            style: FontTheme.bodySmall.copyWith(
-              color: BaseColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: MainButton(
-                  label: 'Terapkan',
-                  onPressed: _applyGroundTruth,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: MainButton(
-                  label: 'Hapus',
-                  styleType: ButtonStyleType.outlined,
-                  onPressed: _clearGroundTruth,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          if (state.recording)
-            MainButton(
-              label: 'Berhenti rekam',
-              variant: ButtonVariant.danger,
-              leftIcon: Icons.stop_circle_outlined,
-              onPressed: cubit.stopRecording,
-            )
-          else
-            MainButton(
-              label: 'Mulai rekam',
-              leftIcon: Icons.fiber_manual_record,
-              onPressed: cubit.startRecording,
-            ),
-          const SizedBox(height: 8),
-          Text(
-            'Baris terekam: ${state.recordedRows}'
-            '${state.sessionId == null ? '' : '  (sesi ${state.sessionId})'}',
-            style: FontTheme.bodySmall.copyWith(
-              color: BaseColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          MainButton(
-            label: 'Ekspor CSV',
-            styleType: ButtonStyleType.outlined,
-            leftIcon: Icons.ios_share,
-            onPressed: state.recording || state.recordedRows == 0
-                ? null
-                : _export,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Mode uji hanya merekam angka (sudut, fps, keyakinan). '
-            'Tidak ada gambar atau koordinat yang disimpan.',
-            style: FontTheme.bodySmall.copyWith(
-              color: BaseColors.textSecondary,
-            ),
-          ),
+    // SegmentedButton ignores a minimumSize style, so the height comes from
+    // the box.
+    return SizedBox(
+      height: AppTheme.minTouchTarget,
+      child: SegmentedButton<TestEngine>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(textStyle: FontTheme.labelLarge),
+        segments: const [
+          ButtonSegment(value: TestEngine.pose, label: Text('Tubuh')),
+          ButtonSegment(value: TestEngine.hand, label: Text('Tangan')),
         ],
+        selected: {engine},
+        onSelectionChanged: locked ? null : (value) => onChanged(value.first),
       ),
     );
   }
-
-  static String _number(double? value, int decimals) =>
-      value == null ? '-' : value.toStringAsFixed(decimals);
-
-  static String _plain(double value) =>
-      value == value.roundToDouble() ? '${value.round()}' : '$value';
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value);
+class _OpeningCamera extends StatelessWidget {
+  const _OpeningCamera();
 
-  final String label;
-  final String value;
+  @override
+  Widget build(BuildContext context) =>
+      const LoadingView(message: 'Menyiapkan kamera...');
+}
+
+class _CameraProblem extends StatelessWidget {
+  const _CameraProblem(this.failure);
+
+  final Failure failure;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 160,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: BaseColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: BaseColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: FontTheme.labelSmall.copyWith(
-              color: BaseColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: FontTheme.titleMedium.copyWith(
-              color: BaseColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
+    return EmptyState(
+      icon: Icons.videocam_off_outlined,
+      title: 'Kamera tidak dapat dipakai',
+      message: failure.message,
+      actionLabel: 'Kembali',
+      onAction: () => Navigator.of(context).maybePop(),
     );
   }
 }
