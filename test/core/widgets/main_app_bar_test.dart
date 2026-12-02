@@ -25,6 +25,34 @@ void main() {
     expect(find.text('bangkyt'), findsNothing);
   });
 
+  testWidgets('long-pressing the wordmark calls onLogoLongPress', (
+    tester,
+  ) async {
+    var presses = 0;
+    await tester.pumpWidget(
+      _app(appBar: MainAppBar(onLogoLongPress: () => presses++)),
+    );
+
+    await tester.tap(find.text('bangkyt'));
+    expect(presses, 0);
+
+    await tester.longPress(find.text('bangkyt'));
+    expect(presses, 1);
+  });
+
+  testWidgets('a title is not a long-press target', (tester) async {
+    var presses = 0;
+    await tester.pumpWidget(
+      _app(
+        appBar: MainAppBar(title: 'Latihan', onLogoLongPress: () => presses++),
+      ),
+    );
+
+    await tester.longPress(find.text('Latihan'));
+
+    expect(presses, 0);
+  });
+
   testWidgets('back button pops the route', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

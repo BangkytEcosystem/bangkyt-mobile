@@ -8,11 +8,16 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.title,
     this.showBack = false,
     this.actions,
+    this.onLogoLongPress,
   });
 
   final String? title;
   final bool showBack;
   final List<Widget>? actions;
+
+  /// Long-press on the wordmark (only shown when [title] is null). Used for
+  /// the hidden Test Mode entry, so it has no visible hint.
+  final VoidCallback? onLogoLongPress;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -33,14 +38,18 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       centerTitle: false,
-      title: Text(
-        title ?? 'bangkyt',
-        style: isWordmark
-            ? FontTheme.headlineMedium.copyWith(
-                color: BaseColors.primary,
-                fontWeight: FontWeight.w800,
-              )
-            : FontTheme.titleLarge.copyWith(color: BaseColors.textPrimary),
+      title: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPress: isWordmark ? onLogoLongPress : null,
+        child: Text(
+          title ?? 'bangkyt',
+          style: isWordmark
+              ? FontTheme.headlineMedium.copyWith(
+                  color: BaseColors.primary,
+                  fontWeight: FontWeight.w800,
+                )
+              : FontTheme.titleLarge.copyWith(color: BaseColors.textPrimary),
+        ),
       ),
       actions: actions,
     );
