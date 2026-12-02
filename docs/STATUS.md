@@ -23,6 +23,16 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Rows hold measured numbers only: no landmark coordinates, no images.
 - Share sheet and CSV export are untested on a device; only the cubit and page are covered by tests with fakes.
 
+## Hand engine (step 4, code complete, NOT tested on a device)
+- Camera -> NV21 sampled to RGB (half resolution, Dart) -> MediaPipe Hand Landmarker (`mediapipe_vision 0.5.0`, live stream, up to 2 hands) -> 3D world landmarks -> metric -> rep counter, with a hand overlay. Opens from Hari ini (`/session/hand_open_close`, `/session/thumb_opposition`). Verified only by unit and widget tests on synthetic hands and a successful release build; **nothing about it has run on a phone**, so there are no FPS or accuracy figures, and it is not known that the plugin runs there at all (the spike only proved it compiles).
+- `hand_open_close` ("Buka Tutup Tangan"): mean over four fingers of (knuckle bend + middle-joint bend) / 2, in degrees, 0 open to about 90 fist. `thumb_opposition` ("Sentuh Jari dengan Ibu Jari"): thumb tip to nearest fingertip in palm sizes (wrist to middle knuckle), shown as 0-100 closeness. A rep is one touch and release of **any** fingertip; it does not check that all four fingers are visited in order. All thresholds are placeholders, not clinically reviewed.
+- Metrics use MediaPipe **world landmarks (3D)**, not the 2D image points, because fingers curl towards the camera and a 2D view under-reads that. The 2D points are used only to draw the overlay.
+- **Handedness and mirroring (unverified):** MediaPipe assumes a mirrored selfie image; we send raw, unmirrored frames, so the model's left/right label is swapped (`sideFromModelLabel`, tested as a pure function). The hand matching the Kiri/Kanan choice is used. This follows the docs and has not been checked with a known hand on a device. The hand screen shows the detected side and raw score so it can be checked.
+- Rotation: the camera's sensor orientation is passed as `rotationDegrees`, and the overlay assumes landmarks refer to the rotated (upright) image. Same convention as the pose screen; both need an on-device check that the overlay lines up.
+- The hand screen shows a small diagnostic line (detected sides and score, analysed fps, skipped frames, RGB conversion ms). It is temporary, for validating the pipeline; hand exercises are not in Test Mode yet, so there is no hand CSV.
+- Deviations: hand landmarks have no per-point visibility, so the model's handedness score stands in for `min_landmark_confidence` once a hand CSV exists. Hand exercises need the phone about 30-50 cm from the hand, not the 1.5-2 m of the body checklist. The model file (7.5 MB) is not committed; run `dart run mediapipe_core:bundle_models` after `flutter pub get` (CI does). Release APK is 157.9 MB (three ABIs).
+- The `hand_landmarker` fallback plugin was not needed and not checked.
+
 ## Hand engine risk (early check, 2026-12-01)
 - `mediapipe_vision 0.5.0` builds in release **only with `minSdk 28`** (Android 9). With `minSdk 24` its build hook fails with "needs Android 9 (API 28)".
 - **Decision (owner, 2026-12-02): `minSdk` raised to 28** in `build.gradle.kts`, CLAUDE.md section 3 and README. Phones older than Android 9 can no longer install the app. `hand_landmarker` was not checked as an alternative.
@@ -33,7 +43,7 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Hari ini lists the in-code placeholder exercises (no real schedule yet); Riwayat and Profil tabs are empty placeholders.
 
 ## Not started
-- Hand engine, voice feedback, Cermin calibration, summary and consent, sync.
+- Voice feedback, Cermin calibration, summary and consent, sync.
 
 ## Known limitations
 - **No consent screen yet** (CLAUDE.md section 2 requires one before the first session); the session screen is reachable directly. Planned in the summary/consent step.
@@ -45,3 +55,4 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - R8 minify/shrink is disabled in release because it strips classes ML Kit loads by reflection.
 - No networking code by design until the ecosystem decision (D2 sync vs D3 mockup) is made.
 - Device testing so far is the FPS reading above. Skeleton alignment, rep counting, compensation checks and CSV export on a phone have not been reported yet, and there are no accuracy figures. Widgets are verified by widget tests.
+- Layout was only checked at 800 px until 2026-12-02, when measuring at 360-400 dp showed the Kiri/Kanan selector squeezed to a few pixels by the status chip next to it (session screen). Fixed, with a 360 dp regression test, but not looked at on a physical phone. The selector is now 56 dp tall (Flutter's `SegmentedButton` ignores a `minimumSize` style, so it had been 48 dp).
