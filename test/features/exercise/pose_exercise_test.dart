@@ -23,6 +23,13 @@ void main() {
     }
   });
 
+  test('metric names mark flipped metrics', () {
+    final elbow = poseExercises.firstWhere((e) => e.id == 'elbow_flexion');
+
+    expect(poseExercises.first.metricName(BodySide.left), 'leftShoulder');
+    expect(elbow.metricName(BodySide.right), 'rightElbow_flexion');
+  });
+
   test('inverted metrics grow as the joint bends', () {
     final elbow = poseExercises.firstWhere((e) => e.id == 'elbow_flexion');
 

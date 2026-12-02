@@ -39,6 +39,11 @@ class PoseExercise {
 
   String angleName(BodySide side) => '${side.name}$joint';
 
+  /// Name written to the CSV `metric_name` column. Flipped metrics are
+  /// suffixed so they are not mistaken for the raw included angle.
+  String metricName(BodySide side) =>
+      invert ? '${angleName(side)}_flexion' : angleName(side);
+
   double metricFrom(double angle) => invert ? 180 - angle : angle;
 }
 
