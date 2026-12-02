@@ -21,10 +21,10 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - `google_mlkit_pose_detection` resolved to 1.0.3; FisioMate uses 0.15.0, so check API differences when porting.
 
 ## Mocked / placeholder
-- Home screen is a placeholder ("Hari ini" text only); Riwayat and Profil tabs are empty placeholders.
+- Hari ini lists the in-code placeholder exercises (no real schedule yet); Riwayat and Profil tabs are empty placeholders.
 
 ## Not started
-- Pose pipeline, hand engine, Test Mode + CSV, voice feedback, Cermin calibration, summary and consent, sync.
+- Hand engine, Test Mode + CSV, voice feedback, Cermin calibration, summary and consent, sync.
 
 ## Known limitations
 - **No consent screen yet** (CLAUDE.md section 2 requires one before the first session); the session screen is reachable directly. Planned in the summary/consent step.
