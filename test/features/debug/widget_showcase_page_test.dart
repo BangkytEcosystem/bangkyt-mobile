@@ -8,6 +8,9 @@ void main() {
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
 
+    // With the hand exercises listed, the button is below the fold, and the
+    // list builds its children lazily.
+    await tester.scrollUntilVisible(find.text('Galeri widget (debug)'), 200);
     await tester.tap(find.text('Galeri widget (debug)'));
     await tester.pumpAndSettle();
     expect(find.byType(WidgetShowcasePage), findsOneWidget);
