@@ -67,6 +67,8 @@ class CompensationChecker {
   final List<_Measure> _samples = [];
   _Measure? _baseline;
 
+  bool get baselineReady => _baseline != null;
+
   void recalibrate() {
     _samples.clear();
     _baseline = null;

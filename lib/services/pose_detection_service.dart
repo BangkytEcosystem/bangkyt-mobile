@@ -25,8 +25,19 @@ class PoseFrame {
   final DateTime timestamp;
 }
 
+/// Source of pose frames; lets the session logic run against a fake in tests.
+abstract interface class PoseSource {
+  Stream<PoseFrame> get frames;
+  CameraController? get controller;
+  bool get isFrontCamera;
+
+  /// Throws [CameraFailure] if the camera cannot be opened.
+  Future<void> initialize();
+  Future<void> dispose();
+}
+
 /// Camera + ML Kit pose detector as a single stream of [PoseFrame]s.
-class PoseDetectionService {
+class PoseDetectionService implements PoseSource {
   CameraController? _controller;
   CameraDescription? _camera;
   bool _isDetecting = false;
@@ -38,14 +49,18 @@ class PoseDetectionService {
   final StreamController<PoseFrame> _frames =
       StreamController<PoseFrame>.broadcast();
 
+  @override
   CameraController? get controller => _controller;
+
+  @override
   Stream<PoseFrame> get frames => _frames.stream;
 
   /// Front camera previews are mirrored while landmarks are not, so
   /// overlays must flip x for it.
+  @override
   bool get isFrontCamera => _camera?.lensDirection == CameraLensDirection.front;
 
-  /// Throws [CameraFailure] if the camera cannot be opened.
+  @override
   Future<void> initialize({
     CameraLensDirection lensDirection = CameraLensDirection.front,
   }) async {
@@ -136,6 +151,7 @@ class PoseDetectionService {
     );
   }
 
+  @override
   Future<void> dispose() async {
     _disposed = true;
     final controller = _controller;

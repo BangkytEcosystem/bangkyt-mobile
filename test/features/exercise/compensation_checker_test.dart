@@ -90,7 +90,9 @@ void main() {
         expect(result.baselineReady, isFalse);
         expect(result.shoulderElevation, isNull);
       }
+      expect(checker.baselineReady, isFalse);
       expect(checker.check(_pose()).baselineReady, isTrue);
+      expect(checker.baselineReady, isTrue);
     });
 
     test('is about 0 at rest after the baseline', () {
