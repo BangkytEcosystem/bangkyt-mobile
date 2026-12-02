@@ -5,6 +5,12 @@ part of '_pages.dart';
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  /// Pose exercises first, then hand exercises: (id, name, reps).
+  static final List<(String, String, int)> _today = [
+    for (final e in poseExercises) (e.id, e.nameId, e.reps),
+    for (final e in handExercises) (e.id, e.nameId, e.reps),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -23,13 +29,13 @@ class HomePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          for (final exercise in poseExercises)
+          for (final (id, name, reps) in _today)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ExerciseCard(
-                title: exercise.nameId,
-                subtitle: '${exercise.reps} pengulangan',
-                onTap: () => context.push(SessionPage.location(exercise.id)),
+                title: name,
+                subtitle: '$reps pengulangan',
+                onTap: () => context.push(SessionPage.location(id)),
               ),
             ),
           if (kDebugMode) ...[
