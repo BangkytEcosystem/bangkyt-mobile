@@ -5,8 +5,8 @@ import 'package:bangkyt/core/utils/fps_meter.dart';
 import 'package:bangkyt/features/exercise/domain/compensation_checker.dart';
 import 'package:bangkyt/features/exercise/domain/pose_analyzer.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
-import 'package:bangkyt/features/test_mode/domain/test_csv.dart';
 import 'package:bangkyt/features/test_mode/domain/test_frame_record.dart';
+import 'package:bangkyt/features/test_mode/domain/test_recorder.dart';
 import 'package:bangkyt/services/csv_exporter.dart';
 import 'package:bangkyt/services/pose_detection_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,8 +22,9 @@ class TestModeCubit extends Cubit<TestModeState> {
     required this.exporter,
     PoseExercise? exercise,
     this.clock = DateTime.now,
-    this.maxRows = 60000,
+    int maxRows = 60000,
   }) : _exercise = exercise ?? poseExercises.first,
+       _recorder = TestRecorder(maxRows: maxRows),
        super(const TestModeInitializing()) {
     _analyzer = PoseAnalyzer(exercise: _exercise);
     _analysis = _analyzer.analyze(null);
@@ -33,10 +34,6 @@ class TestModeCubit extends Cubit<TestModeState> {
   final CsvExporter exporter;
   final DateTime Function() clock;
 
-  /// Recording stops by itself here (about 33 minutes at 30 fps) so memory
-  /// stays bounded.
-  final int maxRows;
-
   PoseExercise _exercise;
   late PoseAnalyzer _analyzer;
   late PoseAnalysis _analysis;
@@ -44,10 +41,7 @@ class TestModeCubit extends Cubit<TestModeState> {
   PoseFrame? _frame;
   double? _groundTruth;
 
-  bool _recording = false;
-  String? _sessionId;
-  DateTime? _recordingStart;
-  final List<TestFrameRecord> _rows = [];
+  final TestRecorder _recorder;
 
   StreamSubscription<PoseFrame>? _subscription;
 
@@ -64,7 +58,7 @@ class TestModeCubit extends Cubit<TestModeState> {
 
   /// Ignored while recording so one recording is one exercise and side.
   void selectExercise(PoseExercise exercise) {
-    if (_recording || exercise.id == _exercise.id) return;
+    if (_recorder.recording || exercise.id == _exercise.id) return;
     final side = _analyzer.side;
     _exercise = exercise;
     _analyzer = PoseAnalyzer(exercise: exercise, side: side);
@@ -73,7 +67,7 @@ class TestModeCubit extends Cubit<TestModeState> {
   }
 
   void selectSide(BodySide side) {
-    if (_recording || side == _analyzer.side) return;
+    if (_recorder.recording || side == _analyzer.side) return;
     _analyzer.selectSide(side);
     _analysis = _analyzer.analyze(null);
     _publish();
@@ -86,33 +80,27 @@ class TestModeCubit extends Cubit<TestModeState> {
   }
 
   void startRecording() {
-    if (_recording) return;
-    final now = clock();
-    _sessionId = now.millisecondsSinceEpoch.toRadixString(36);
-    _recordingStart = null;
-    _rows.clear();
-    _recording = true;
+    if (_recorder.recording) return;
+    _recorder.start(clock().millisecondsSinceEpoch.toRadixString(36));
     _publish();
   }
 
   void stopRecording() {
-    if (!_recording) return;
-    _recording = false;
+    if (!_recorder.recording) return;
+    _recorder.stop();
     _publish();
   }
 
   /// Shares the latest recording as CSV. Returns the failure to show, or
   /// null on success.
   Future<Failure?> exportCsv() async {
-    final sessionId = _sessionId;
-    if (sessionId == null || _rows.isEmpty) {
+    final sessionId = _recorder.sessionId;
+    final csv = _recorder.toCsv();
+    if (sessionId == null || csv == null) {
       return const StorageFailure('Belum ada data untuk diekspor.');
     }
     try {
-      await exporter.export(
-        fileName: 'bangkyt_test_$sessionId.csv',
-        csv: buildTestCsv(_rows),
-      );
+      await exporter.export(fileName: 'bangkyt_test_$sessionId.csv', csv: csv);
     } on Failure catch (failure) {
       return failure;
     }
@@ -124,19 +112,18 @@ class TestModeCubit extends Cubit<TestModeState> {
     _analysis = _analyzer.analyze(frame.pose);
     final fps = _fps.tick(frame.timestamp);
 
-    if (_recording) {
-      final start = _recordingStart ??= frame.timestamp;
-      _rows.add(_recordFor(frame.timestamp.difference(start), fps));
-      if (_rows.length >= maxRows) _recording = false;
-    }
+    _recorder.add(
+      frame.timestamp,
+      (sessionId, timestampMs) => _recordFor(sessionId, timestampMs, fps),
+    );
     _publish();
   }
 
-  TestFrameRecord _recordFor(Duration sinceStart, double fps) {
+  TestFrameRecord _recordFor(String sessionId, int timestampMs, double fps) {
     final analysis = _analysis;
     return TestFrameRecord(
-      timestampMs: sinceStart.inMilliseconds,
-      sessionId: _sessionId!,
+      timestampMs: timestampMs,
+      sessionId: sessionId,
       exerciseId: _exercise.id,
       engine: 'pose',
       side: _analyzer.side.name,
@@ -160,10 +147,10 @@ class TestModeCubit extends Cubit<TestModeState> {
         analysis: _analysis,
         frame: _frame,
         fps: _fps.fps,
-        recording: _recording,
-        recordedRows: _rows.length,
+        recording: _recorder.recording,
+        recordedRows: _recorder.rowCount,
         groundTruthAngle: _groundTruth,
-        sessionId: _sessionId,
+        sessionId: _recorder.sessionId,
       ),
     );
   }
