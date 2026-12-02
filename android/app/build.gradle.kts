@@ -16,8 +16,9 @@ android {
 
     defaultConfig {
         applicationId = "id.bangkyt.app"
-        // MediaPipe Tasks (hand engine) requires API 24.
-        minSdk = 24
+        // mediapipe_vision (hand engine) fails its build hook below API 28
+        // (Android 9). Owner decision 2026-12-02.
+        minSdk = 28
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
