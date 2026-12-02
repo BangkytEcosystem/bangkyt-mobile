@@ -1,6 +1,7 @@
 part of '_pages.dart';
 
-/// Placeholder for the "Hari ini" screen; replaced once exercises exist.
+/// "Hari ini": the exercises to do today. Still the in-code pose exercises;
+/// a real schedule comes with the summary and local storage step.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -10,23 +11,39 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       appBar: const MainAppBar(),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Hari ini', style: textTheme.headlineLarge),
-            if (kDebugMode) ...[
-              const SizedBox(height: 24),
-              MainButton(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          Text(
+            'Latihan hari ini',
+            style: textTheme.headlineLarge?.copyWith(
+              color: BaseColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          for (final exercise in poseExercises)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ExerciseCard(
+                title: exercise.nameId,
+                subtitle: '${exercise.reps} pengulangan',
+                onTap: () => context.push(SessionPage.location(exercise.id)),
+              ),
+            ),
+          if (kDebugMode) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: MainButton(
                 label: 'Galeri widget (debug)',
                 styleType: ButtonStyleType.outlined,
                 expand: false,
                 leftIcon: Icons.widgets_outlined,
                 onPressed: () => context.push(WidgetShowcasePage.route),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

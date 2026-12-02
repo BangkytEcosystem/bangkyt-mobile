@@ -1,5 +1,7 @@
 import 'package:bangkyt/core/widgets/_widgets.dart';
 import 'package:bangkyt/features/debug/presentation/pages/_pages.dart';
+import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
+import 'package:bangkyt/features/exercise/presentation/pages/_pages.dart';
 import 'package:bangkyt/features/home/presentation/pages/_pages.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,21 @@ final GoRouter router = GoRouter(
           ),
         ),
       ],
+    ),
+    // Full screen, no bottom nav.
+    GoRoute(
+      path: SessionPage.routePattern,
+      builder: (context, state) {
+        final id = state.pathParameters['id'];
+        final exercise = poseExercises.where((e) => e.id == id).firstOrNull;
+        if (exercise == null) {
+          return const Scaffold(
+            appBar: MainAppBar(title: 'Latihan', showBack: true),
+            body: EmptyState(title: 'Latihan tidak ditemukan'),
+          );
+        }
+        return SessionPage(exercise: exercise);
+      },
     ),
     // Debug builds only; the route does not exist in release.
     if (kDebugMode)
