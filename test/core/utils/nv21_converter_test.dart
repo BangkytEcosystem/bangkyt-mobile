@@ -115,4 +115,109 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  group('rotation', () {
+    // Raw 4x2 frame, grey, luma = 10..80 reading left to right, top to bottom:
+    //   10 20 30 40
+    //   50 60 70 80
+    Uint8List raw() {
+      final frame = _flat(4, 2);
+      frame.setAll(0, [10, 20, 30, 40, 50, 60, 70, 80]);
+      return frame;
+    }
+
+    List<List<int>> lumaRows(RgbImage image) => [
+      for (var y = 0; y < image.height; y++)
+        [
+          for (var x = 0; x < image.width; x++)
+            image.bytes[(y * image.width + x) * 3],
+        ],
+    ];
+
+    test('0 leaves the frame as it is', () {
+      final image = nv21ToRgb(raw(), width: 4, height: 2);
+
+      expect(image.width, 4);
+      expect(image.height, 2);
+      expect(lumaRows(image), [
+        [10, 20, 30, 40],
+        [50, 60, 70, 80],
+      ]);
+    });
+
+    test('90 turns it clockwise', () {
+      final image = nv21ToRgb(raw(), width: 4, height: 2, rotation: 90);
+
+      expect(image.width, 2);
+      expect(image.height, 4);
+      expect(lumaRows(image), [
+        [50, 10],
+        [60, 20],
+        [70, 30],
+        [80, 40],
+      ]);
+    });
+
+    test('180 turns it upside down', () {
+      final image = nv21ToRgb(raw(), width: 4, height: 2, rotation: 180);
+
+      expect(lumaRows(image), [
+        [80, 70, 60, 50],
+        [40, 30, 20, 10],
+      ]);
+    });
+
+    test('270 turns it clockwise three times (a front camera sensor)', () {
+      final image = nv21ToRgb(raw(), width: 4, height: 2, rotation: 270);
+
+      expect(image.width, 2);
+      expect(image.height, 4);
+      expect(lumaRows(image), [
+        [40, 80],
+        [30, 70],
+        [20, 60],
+        [10, 50],
+      ]);
+    });
+
+    test('colour travels with its pixel', () {
+      // Left half of the raw frame red (V high), right half neutral.
+      final frame = _flat(4, 2, y: 100);
+      frame.setAll(8, [240, 128, 128, 128]);
+
+      final image = nv21ToRgb(frame, width: 4, height: 2, rotation: 90);
+
+      // After a 90 degree turn the raw left half is the top two rows.
+      for (var row = 0; row < 4; row++) {
+        final r = image.bytes[row * 2 * 3];
+        final b = image.bytes[row * 2 * 3 + 2];
+        if (row < 2) {
+          expect(r, greaterThan(b + 50));
+        } else {
+          expect((r - b).abs(), lessThan(5));
+        }
+      }
+    });
+
+    test('swaps the sampled size for a quarter turn', () {
+      final image = nv21ToRgb(
+        _flat(8, 4),
+        width: 8,
+        height: 4,
+        step: 2,
+        rotation: 270,
+      );
+
+      expect(image.width, 2);
+      expect(image.height, 4);
+      expect(image.bytes, hasLength(2 * 4 * 3));
+    });
+
+    test('rejects a rotation that is not a multiple of 90', () {
+      expect(
+        () => nv21ToRgb(_flat(4, 4), width: 4, height: 4, rotation: 45),
+        throwsArgumentError,
+      );
+    });
+  });
 }
