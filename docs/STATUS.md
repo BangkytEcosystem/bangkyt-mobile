@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-01. Honest record of what works, what is mocked, and known limits. Use it when writing claims for the competition PDF.
+Last updated: 2026-12-02. Honest record of what works, what is mocked, and known limits. Use it when writing claims for the competition PDF.
 
 ## Works
 - App shell: brand theme (teal/amber/cream/charcoal, Plus Jakarta Sans registered at weights 200-800 with italics, large type scale, 56 dp button minimum), go_router, Hive init, debug-only logger.
@@ -8,6 +8,12 @@ Last updated: 2026-12-01. Honest record of what works, what is mocked, and known
 - CI (format, analyze, test, release APK) and tag-triggered release workflow are defined. Neither has run on GitHub yet.
 - Global widgets (`core/widgets`): MainButton, MainTextField, MainAppBar, NavBar, HomeShell, ExerciseCard, FeedbackBanner, StatusChip, EmptyState, LoadingView, each with widget tests. Bottom nav has three tabs.
 - Debug-only widget gallery at `/debug/widgets` (button on Hari ini). Checked that the route and its strings are absent from the release `libapp.so`.
+
+## Pose pipeline (step 3, code complete, NOT tested on a device)
+- Camera -> ML Kit -> landmarks -> joint angle -> rep counter -> on-screen angle and count, with a live session screen (`/session/:id`, opened from Hari ini). Verified only by unit and widget tests against synthetic landmarks, plus a successful release build (94.2 MB). No real-phone run yet, so there are no FPS or accuracy figures.
+- Rep counting uses two thresholds with a neutral band (hysteresis) and records each rep's peak (for Cermin later).
+- Compensation checks: sideways trunk lean and shoulder elevation (vs. a resting baseline captured in the first ~15 usable frames). Thresholds (0.12 of torso length, 15 degrees) are conservative placeholders, not clinically reviewed.
+- Ported from FisioMate: angle catalog/calculator, detection service, skeleton painter. FisioMate's up/down rule lists were replaced by the threshold counter. Not ported: hold-duration tracker, rule evaluator (rules and feedback come with the JSON step).
 
 ## Hand engine risk (early check, 2026-12-01)
 - `mediapipe_vision 0.5.0` builds in release **only with `minSdk 28`** (Android 9). With `minSdk 24` its build hook fails with "needs Android 9 (API 28)". CLAUDE.md says 24, which is wrong for this plugin. Decision pending: raise to 28, or use the fallback `hand_landmarker` (not yet checked) to keep 24.
@@ -21,6 +27,11 @@ Last updated: 2026-12-01. Honest record of what works, what is mocked, and known
 - Pose pipeline, hand engine, Test Mode + CSV, voice feedback, Cermin calibration, summary and consent, sync.
 
 ## Known limitations
+- **No consent screen yet** (CLAUDE.md section 2 requires one before the first session); the session screen is reachable directly. Planned in the summary/consent step.
+- Exercises are an in-code placeholder (shoulder and elbow flexion, left/right picker); thresholds and target ranges are placeholders. JSON definitions come with the rules step.
+- Angles are 2D from one camera view. Forward shoulder flexion is foreshortened from the front, so it should be filmed from the side; trunk lean only sees sideways lean. Needs checking on a device.
+- No landmark smoothing yet; add it if the angle jitters on a phone.
+- Cue banner is on screen only; voice feedback is not implemented.
 - Release builds are signed with the debug key (prototype only, not for store distribution).
 - R8 minify/shrink is disabled in release because it strips classes ML Kit loads by reflection.
 - No networking code by design until the ecosystem decision (D2 sync vs D3 mockup) is made.
