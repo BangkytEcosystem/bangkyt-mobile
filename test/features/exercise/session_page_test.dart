@@ -12,7 +12,13 @@ final _exercise = poseExercises.first;
 Future<FakePoseSource> _pump(
   WidgetTester tester, {
   FakePoseSource? source,
+  Size? phone,
 }) async {
+  if (phone != null) {
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
   final fake = source ?? FakePoseSource();
   await tester.pumpWidget(
     MaterialApp(
@@ -41,6 +47,18 @@ Future<void> _flush(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'side selector stays full width and 56 dp tall on a 360 dp phone',
+    (tester) async {
+      await _pump(tester, phone: const Size(360, 800));
+
+      final selector = tester.getRect(find.byType(SegmentedButton<BodySide>));
+      expect(selector.width, 360 - 32);
+      expect(selector.height, AppTheme.minTouchTarget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('shows counter, stop button and a framing cue at the start', (
     tester,
   ) async {

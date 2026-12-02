@@ -27,11 +27,15 @@ class StatusChip extends StatelessWidget {
           children: [
             Icon(style.icon, size: 20, color: style.foreground),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: FontTheme.labelSmall.copyWith(
-                color: style.foreground,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: FontTheme.labelSmall.copyWith(
+                  color: style.foreground,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

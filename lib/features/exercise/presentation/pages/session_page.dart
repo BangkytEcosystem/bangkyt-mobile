@@ -71,31 +71,26 @@ class _RunningView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: SegmentedButton<BodySide>(
-                  showSelectedIcon: false,
-                  style: SegmentedButton.styleFrom(
-                    minimumSize: const Size(0, AppTheme.minTouchTarget),
-                    textStyle: FontTheme.labelLarge,
-                  ),
-                  segments: const [
-                    ButtonSegment(value: BodySide.left, label: Text('Kiri')),
-                    ButtonSegment(value: BodySide.right, label: Text('Kanan')),
-                  ],
-                  selected: {state.side},
-                  onSelectionChanged: (sides) => cubit.selectSide(sides.first),
-                ),
-              ),
-              const SizedBox(width: 12),
-              StatusChip(
-                label: state.frameOk
-                    ? 'Tubuh terlihat'
-                    : 'Tubuh belum terlihat',
-                tone: state.frameOk ? FeedbackTone.good : FeedbackTone.warning,
-              ),
-            ],
+          // SegmentedButton ignores a minimumSize style, so the height comes
+          // from the box.
+          SizedBox(
+            width: double.infinity,
+            height: AppTheme.minTouchTarget,
+            child: SegmentedButton<BodySide>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(textStyle: FontTheme.labelLarge),
+              segments: const [
+                ButtonSegment(value: BodySide.left, label: Text('Kiri')),
+                ButtonSegment(value: BodySide.right, label: Text('Kanan')),
+              ],
+              selected: {state.side},
+              onSelectionChanged: (sides) => cubit.selectSide(sides.first),
+            ),
+          ),
+          const SizedBox(height: 8),
+          StatusChip(
+            label: state.frameOk ? 'Tubuh terlihat' : 'Tubuh belum terlihat',
+            tone: state.frameOk ? FeedbackTone.good : FeedbackTone.warning,
           ),
           const SizedBox(height: 12),
           Expanded(

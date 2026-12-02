@@ -116,20 +116,22 @@ class _TestModeBodyState extends State<_TestModeBody> {
             ],
           ),
           const SizedBox(height: 12),
-          SegmentedButton<BodySide>(
-            showSelectedIcon: false,
-            style: SegmentedButton.styleFrom(
-              minimumSize: const Size(0, 56),
-              textStyle: FontTheme.labelLarge,
+          // SegmentedButton ignores a minimumSize style, so the height comes
+          // from the box.
+          SizedBox(
+            height: AppTheme.minTouchTarget,
+            child: SegmentedButton<BodySide>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(textStyle: FontTheme.labelLarge),
+              segments: const [
+                ButtonSegment(value: BodySide.left, label: Text('Kiri')),
+                ButtonSegment(value: BodySide.right, label: Text('Kanan')),
+              ],
+              selected: {state.side},
+              onSelectionChanged: locked
+                  ? null
+                  : (sides) => cubit.selectSide(sides.first),
             ),
-            segments: const [
-              ButtonSegment(value: BodySide.left, label: Text('Kiri')),
-              ButtonSegment(value: BodySide.right, label: Text('Kanan')),
-            ],
-            selected: {state.side},
-            onSelectionChanged: locked
-                ? null
-                : (sides) => cubit.selectSide(sides.first),
           ),
           const SizedBox(height: 12),
           Center(
