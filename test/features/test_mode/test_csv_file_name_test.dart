@@ -10,6 +10,10 @@ void main() {
     },
   );
 
+  test('the shared file name does not carry the app name', () {
+    expect(testCsvFileName('abc').toLowerCase(), isNot(contains('bangkyt')));
+  });
+
   test('the prefix is something the exporter can match to clean up', () {
     expect(testCsvFilePrefix, isNotEmpty);
     expect(testCsvFileName('x').startsWith(testCsvFilePrefix), isTrue);

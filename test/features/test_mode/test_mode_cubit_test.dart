@@ -1,6 +1,7 @@
 import 'package:bangkyt/core/errors/failure.dart';
 import 'package:bangkyt/features/exercise/domain/compensation_checker.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
+import 'package:bangkyt/features/test_mode/domain/test_csv.dart';
 import 'package:bangkyt/features/test_mode/presentation/cubit/test_mode_cubit.dart';
 import 'package:bangkyt/services/pose_detection_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -166,7 +167,7 @@ void main() {
 
     await cubit.exportCsv();
 
-    expect(exporter.fileName, 'bangkyt_test_${running().sessionId}.csv');
+    expect(exporter.fileName, testCsvFileName(running().sessionId!));
   });
 
   test('export without data returns a failure and shares nothing', () async {

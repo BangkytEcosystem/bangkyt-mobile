@@ -9,7 +9,7 @@ const String testCsvHeader =
 
 /// Start of every exported file name. The exporter also uses it to find and
 /// delete the previous export, so the two must stay the same string.
-const String testCsvFilePrefix = 'bangkyt_test_';
+const String testCsvFilePrefix = 'uji_';
 
 String testCsvFileName(String sessionId) => '$testCsvFilePrefix$sessionId.csv';
 

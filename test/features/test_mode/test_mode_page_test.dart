@@ -112,7 +112,7 @@ void main() {
     await _tap(tester, 'Berhenti rekam');
     await _tap(tester, 'Ekspor CSV');
 
-    expect(h.exporter.fileName, startsWith('bangkyt_test_'));
+    expect(h.exporter.fileName, startsWith(testCsvFilePrefix));
     expect(h.exporter.csv, startsWith(testCsvHeader));
     expect(h.exporter.csv!.trim().split('\n'), hasLength(3));
   });
