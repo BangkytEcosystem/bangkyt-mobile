@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# MediaPipe model bundled at build time (7.5 MB). Fetch with
+# `dart run mediapipe_core:bundle_models`; only the folder placeholder is tracked.
+/assets/mediapipe/*
+!/assets/mediapipe/.gitkeep
