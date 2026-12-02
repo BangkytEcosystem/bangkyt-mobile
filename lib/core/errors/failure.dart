@@ -1,6 +1,6 @@
 /// Base type for expected errors surfaced to the UI. [message] is
 /// Indonesian, user-facing text.
-sealed class Failure {
+sealed class Failure implements Exception {
   const Failure(this.message);
 
   final String message;
