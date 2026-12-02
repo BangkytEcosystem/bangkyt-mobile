@@ -6,7 +6,7 @@ Project rules and build order live in [CLAUDE.md](CLAUDE.md). Current progress i
 
 ## Setup
 
-Requires Flutter 3.47.9 (Dart 3.13.7) and an Android device or emulator (API 24+).
+Requires Flutter 3.47.9 (Dart 3.13.7) and an Android device or emulator (API 28+, Android 9).
 
 ```
 flutter pub get

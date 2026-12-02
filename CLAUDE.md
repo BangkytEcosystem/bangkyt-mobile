@@ -27,7 +27,7 @@ This is a competition prototype (Innovation in AIction, demo Dec 8 2026). Priori
 ## 3. Tech stack
 
 - Flutter (check `flutter --version`; `mediapipe_vision` requires a recent Flutter, verify the minimum on pub.dev) and Dart, null-safe.
-- **Android only** for now. `minSdkVersion 24` (MediaPipe Tasks requirement).
+- **Android only** for now. `minSdkVersion 28` (Android 9; `mediapipe_vision` needs it, owner decision 2026-12-02. The earlier value 24 was the MediaPipe Tasks minimum, not the plugin's).
 - Pose: Google ML Kit Pose Detection (`google_mlkit_pose_detection`), 33 landmarks.
 - Hands: `mediapipe_vision` (Hand Landmarker, 21 landmarks). Fallback: `hand_landmarker` (Android-only community plugin). Do the **Hand spike first** (section 9).
 - Camera: `camera`. Voice: `flutter_tts` with Indonesian (`id-ID`). State: `flutter_bloc` (Cubit by default). Local storage: `hive`. Network (only if D2): `dio`.

@@ -4,7 +4,7 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 
 ## Works
 - App shell: brand theme (teal/amber/cream/charcoal, Plus Jakarta Sans registered at weights 200-800 with italics, large type scale, 56 dp button minimum), go_router, Hive init, debug-only logger.
-- Release APK builds locally on Flutter 3.47.9 with `minSdk 24`, app id `id.bangkyt.app`, including `camera` and `google_mlkit_pose_detection` (91.1 MB).
+- Release APK builds locally on Flutter 3.47.9 with app id `id.bangkyt.app`, including `camera` and `google_mlkit_pose_detection` (91.1 MB at the time, when `minSdk` was still 24). `minSdk` is now **28** (Android 9), see the hand engine section.
 - CI (format, analyze, test, release APK) and tag-triggered release workflow are defined. Neither has run on GitHub yet.
 - Global widgets (`core/widgets`): MainButton, MainTextField, MainAppBar, NavBar, HomeShell, ExerciseCard, FeedbackBanner, StatusChip, EmptyState, LoadingView, each with widget tests. Bottom nav has three tabs.
 - Debug-only widget gallery at `/debug/widgets` (button on Hari ini). Checked that the route and its strings are absent from the release `libapp.so`.
@@ -24,7 +24,8 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Share sheet and CSV export are untested on a device; only the cubit and page are covered by tests with fakes.
 
 ## Hand engine risk (early check, 2026-12-01)
-- `mediapipe_vision 0.5.0` builds in release **only with `minSdk 28`** (Android 9). With `minSdk 24` its build hook fails with "needs Android 9 (API 28)". CLAUDE.md says 24, which is wrong for this plugin. Decision pending: raise to 28, or use the fallback `hand_landmarker` (not yet checked) to keep 24.
+- `mediapipe_vision 0.5.0` builds in release **only with `minSdk 28`** (Android 9). With `minSdk 24` its build hook fails with "needs Android 9 (API 28)".
+- **Decision (owner, 2026-12-02): `minSdk` raised to 28** in `build.gradle.kts`, CLAUDE.md section 3 and README. Phones older than Android 9 can no longer install the app. `hand_landmarker` was not checked as an alternative.
 - With `minSdk 28` the release APK built (146.7 MB, vs 91.1 MB for camera + ML Kit pose only). Not run on a device. Spike lives on local branch `spike/mediapipe-vision` (not merged).
 - `google_mlkit_pose_detection` resolved to 1.0.3; FisioMate uses 0.15.0, so check API differences when porting.
 
