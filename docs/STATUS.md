@@ -10,7 +10,8 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Debug-only widget gallery at `/debug/widgets` (button on Hari ini). Checked that the route and its strings are absent from the release `libapp.so`.
 
 ## Pose pipeline (step 3, code complete, NOT tested on a device)
-- Camera -> ML Kit -> landmarks -> joint angle -> rep counter -> on-screen angle and count, with a live session screen (`/session/:id`, opened from Hari ini). Verified only by unit and widget tests against synthetic landmarks, plus a successful release build (94.2 MB). No real-phone run yet, so there are no FPS or accuracy figures.
+- Camera -> ML Kit -> landmarks -> joint angle -> rep counter -> on-screen angle and count, with a live session screen (`/session/:id`, opened from Hari ini). Verified by unit and widget tests against synthetic landmarks, a successful release build (94.2 MB), and one on-device reading by the owner (below). There are no accuracy figures.
+- First on-device reading (owner, release build, from the Test Mode FPS tile): about 12 fps detection throughput, then about 25 fps after the NV21 frame was passed to ML Kit without the double copy in Dart (commit `perf(pose)`). One reading each, not a controlled comparison; device model was not recorded, so do not quote these as a benchmark. FPS here counts finished detections per second (frames arriving while one is being processed are dropped), not the camera frame rate.
 - Rep counting uses two thresholds with a neutral band (hysteresis) and records each rep's peak (for Cermin later).
 - Compensation checks: sideways trunk lean and shoulder elevation (vs. a resting baseline captured in the first ~15 usable frames). Thresholds (0.12 of torso length, 15 degrees) are conservative placeholders, not clinically reviewed.
 - Ported from FisioMate: angle catalog/calculator, detection service, skeleton painter. FisioMate's up/down rule lists were replaced by the threshold counter. Not ported: hold-duration tracker, rule evaluator (rules and feedback come with the JSON step).
@@ -42,4 +43,4 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 - Release builds are signed with the debug key (prototype only, not for store distribution).
 - R8 minify/shrink is disabled in release because it strips classes ML Kit loads by reflection.
 - No networking code by design until the ecosystem decision (D2 sync vs D3 mockup) is made.
-- Nothing has been tested on a real device yet; no FPS figures exist. Widgets are only verified by widget tests, not eyeballed on a phone.
+- Device testing so far is the FPS reading above. Skeleton alignment, rep counting, compensation checks and CSV export on a phone have not been reported yet, and there are no accuracy figures. Widgets are verified by widget tests.
