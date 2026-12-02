@@ -50,9 +50,11 @@ class TestModeCubit extends Cubit<TestModeState> {
     try {
       await source.initialize();
     } on Failure catch (failure) {
-      emit(TestModeFailed(failure));
+      if (!isClosed) emit(TestModeFailed(failure));
       return;
     }
+    // Closed while the camera was opening (the tester switched engine).
+    if (isClosed) return;
     _publish();
     _subscription = source.frames.listen(_onFrame);
   }

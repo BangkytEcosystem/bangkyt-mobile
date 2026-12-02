@@ -50,17 +50,21 @@ class HandTestModeCubit extends Cubit<HandTestModeState> {
     try {
       await source.initialize();
     } on Failure catch (failure) {
-      emit(HandTestModeFailed(failure));
+      if (!isClosed) emit(HandTestModeFailed(failure));
       return;
     }
+    // Closed while the camera was opening (the tester switched engine).
+    if (isClosed) return;
     _publish();
     _subscription = source.frames.listen(_onFrame);
   }
 
   /// Ignored while recording so one recording is one exercise and side.
+  /// The manual label is cleared: it is in the old exercise's unit.
   void selectExercise(HandExercise exercise) {
     if (_recorder.recording || exercise.id == _exercise.id) return;
     final side = _analyzer.side;
+    _groundTruth = null;
     _exercise = exercise;
     _analyzer = HandAnalyzer(exercise: exercise, side: side);
     _analysis = _analyzer.analyze(const []);

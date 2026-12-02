@@ -209,6 +209,20 @@ void main() {
     expect(running().repCount, 0);
   });
 
+  test(
+    'changing the exercise clears the manual label (unit differs)',
+    () async {
+      await cubit.start();
+      cubit.setGroundTruth(80);
+      expect(running().groundTruth, 80);
+      final thumb = handExercises.firstWhere((e) => e.id == 'thumb_opposition');
+
+      cubit.selectExercise(thumb);
+
+      expect(running().groundTruth, isNull);
+    },
+  );
+
   test('exports under the shared file name with the session id', () async {
     await cubit.start();
     cubit.startRecording();
