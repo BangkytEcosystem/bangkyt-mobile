@@ -8,7 +8,8 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'bangkyt',
+      // Shown in the task switcher; this build carries no app name.
+      title: 'Latihan',
       theme: AppTheme.light,
       routerConfig: router,
       debugShowCheckedModeBanner: false,

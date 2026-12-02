@@ -11,46 +11,35 @@ Widget _app({required PreferredSizeWidget appBar}) {
 }
 
 void main() {
-  testWidgets('shows the wordmark when no title is given', (tester) async {
-    await tester.pumpWidget(_app(appBar: const MainAppBar()));
-
-    expect(find.text('bangkyt'), findsOneWidget);
-    expect(find.byType(IconButton), findsNothing);
-  });
-
-  testWidgets('shows the title instead of the wordmark', (tester) async {
+  testWidgets('shows the title and no back button by default', (tester) async {
     await tester.pumpWidget(_app(appBar: const MainAppBar(title: 'Latihan')));
 
     expect(find.text('Latihan'), findsOneWidget);
-    expect(find.text('bangkyt'), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
   });
 
-  testWidgets('long-pressing the wordmark calls onLogoLongPress', (
-    tester,
-  ) async {
-    var presses = 0;
-    await tester.pumpWidget(
-      _app(appBar: MainAppBar(onLogoLongPress: () => presses++)),
-    );
+  testWidgets('never shows the app name', (tester) async {
+    await tester.pumpWidget(_app(appBar: const MainAppBar(title: 'Latihan')));
 
-    await tester.tap(find.text('bangkyt'));
-    expect(presses, 0);
-
-    await tester.longPress(find.text('bangkyt'));
-    expect(presses, 1);
+    expect(find.textContaining('bangkyt', findRichText: true), findsNothing);
   });
 
-  testWidgets('a title is not a long-press target', (tester) async {
+  testWidgets('long-pressing the title calls onTitleLongPress', (tester) async {
     var presses = 0;
     await tester.pumpWidget(
       _app(
-        appBar: MainAppBar(title: 'Latihan', onLogoLongPress: () => presses++),
+        appBar: MainAppBar(
+          title: 'Hari ini',
+          onTitleLongPress: () => presses++,
+        ),
       ),
     );
 
-    await tester.longPress(find.text('Latihan'));
-
+    await tester.tap(find.text('Hari ini'));
     expect(presses, 0);
+
+    await tester.longPress(find.text('Hari ini'));
+    expect(presses, 1);
   });
 
   testWidgets('back button pops the route', (tester) async {

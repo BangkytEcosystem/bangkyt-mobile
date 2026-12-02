@@ -17,7 +17,8 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       appBar: MainAppBar(
-        onLogoLongPress: () => context.push(TestModePage.route),
+        title: 'Hari ini',
+        onTitleLongPress: () => context.push(TestModePage.route),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
