@@ -90,6 +90,23 @@ class _WidgetShowcasePageState extends State<WidgetShowcasePage> {
                     tone: tone,
                   ),
                 ),
+              // The camera view is a dark picture, so show the overlay on one.
+              ColoredBox(
+                color: Colors.black,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    spacing: 8,
+                    children: [
+                      for (final tone in FeedbackTone.values)
+                        FeedbackBanner.overlay(
+                          message: 'Overlay ${tone.name}',
+                          tone: tone,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
           _Section(

@@ -102,7 +102,7 @@ class _RunningView extends StatelessWidget {
                 labels: _labels(),
                 overlay: cue == null
                     ? null
-                    : FeedbackBanner(message: cue.$1, tone: cue.$2),
+                    : FeedbackBanner.overlay(message: cue.$1, tone: cue.$2),
               ),
             ),
           ),

@@ -101,7 +101,7 @@ class _RunningView extends StatelessWidget {
                 mirror: cubit.source.isFrontCamera,
                 overlay: cue == null
                     ? null
-                    : FeedbackBanner(message: cue.$1, tone: cue.$2),
+                    : FeedbackBanner.overlay(message: cue.$1, tone: cue.$2),
               ),
             ),
           ),
