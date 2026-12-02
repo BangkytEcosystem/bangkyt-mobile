@@ -3,6 +3,7 @@ import 'package:bangkyt/features/debug/presentation/pages/_pages.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
 import 'package:bangkyt/features/exercise/presentation/pages/_pages.dart';
 import 'package:bangkyt/features/home/presentation/pages/_pages.dart';
+import 'package:bangkyt/features/test_mode/presentation/pages/_pages.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -45,6 +46,11 @@ final GoRouter router = GoRouter(
         }
         return SessionPage(exercise: exercise);
       },
+    ),
+    // Hidden study screen; reachable in release builds on purpose.
+    GoRoute(
+      path: TestModePage.route,
+      builder: (context, state) => const TestModePage(),
     ),
     // Debug builds only; the route does not exist in release.
     if (kDebugMode)

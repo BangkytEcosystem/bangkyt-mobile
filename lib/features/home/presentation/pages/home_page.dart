@@ -10,7 +10,9 @@ class HomePage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: const MainAppBar(),
+      appBar: MainAppBar(
+        onLogoLongPress: () => context.push(TestModePage.route),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
