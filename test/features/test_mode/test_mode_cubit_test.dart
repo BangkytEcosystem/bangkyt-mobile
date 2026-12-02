@@ -2,26 +2,11 @@ import 'package:bangkyt/core/errors/failure.dart';
 import 'package:bangkyt/features/exercise/domain/compensation_checker.dart';
 import 'package:bangkyt/features/exercise/domain/pose_exercise.dart';
 import 'package:bangkyt/features/test_mode/presentation/cubit/test_mode_cubit.dart';
-import 'package:bangkyt/services/csv_exporter.dart';
 import 'package:bangkyt/services/pose_detection_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_csv_exporter.dart';
 import '../../helpers/pose_fixtures.dart';
-
-class FakeCsvExporter implements CsvExporter {
-  FakeCsvExporter({this.failure});
-
-  final Failure? failure;
-  String? fileName;
-  String? csv;
-
-  @override
-  Future<void> export({required String fileName, required String csv}) async {
-    if (failure != null) throw failure!;
-    this.fileName = fileName;
-    this.csv = csv;
-  }
-}
 
 final _t0 = DateTime(2026, 12, 2, 10);
 DateTime _at(int ms) => _t0.add(Duration(milliseconds: ms));
