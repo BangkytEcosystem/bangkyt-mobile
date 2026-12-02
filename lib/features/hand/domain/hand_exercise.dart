@@ -1,15 +1,19 @@
 /// What a hand exercise measures.
 enum HandMetric {
   /// Mean finger flexion in degrees, 0 open to about 90 fist.
-  openClose('openCloseScore'),
+  openClose('openCloseScore', labelId: 'Tekukan jari', unit: '°'),
 
   /// How close the thumb tip is to its nearest fingertip, 0-100 (100 touching).
-  thumbCloseness('thumbCloseness');
+  thumbCloseness('thumbCloseness', labelId: 'Kedekatan ibu jari', unit: '%');
 
-  const HandMetric(this.csvName);
+  const HandMetric(this.csvName, {required this.labelId, required this.unit});
 
   /// Name written to the CSV `metric_name` column.
   final String csvName;
+
+  /// Indonesian label and unit shown next to the live value.
+  final String labelId;
+  final String unit;
 }
 
 /// Temporary in-code config for the hand pipeline. Step 6 replaces it with
