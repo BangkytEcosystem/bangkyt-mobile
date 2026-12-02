@@ -52,6 +52,7 @@ PoseFrame poseFrame({
   double rightDegrees = 0,
   double leanDegrees = 0,
   double elbowLikelihood = 0.9,
+  DateTime? timestamp,
 }) {
   final lean = 100 * tan(leanDegrees * pi / 180);
   final ls = Offset(80 + lean, 100);
@@ -98,12 +99,12 @@ PoseFrame poseFrame({
       },
     ),
     imageSize: const Size(480, 640),
-    timestamp: DateTime(2026),
+    timestamp: timestamp ?? DateTime(2026),
   );
 }
 
-PoseFrame noPersonFrame() => PoseFrame(
+PoseFrame noPersonFrame({DateTime? timestamp}) => PoseFrame(
   pose: null,
   imageSize: const Size(480, 640),
-  timestamp: DateTime(2026),
+  timestamp: timestamp ?? DateTime(2026),
 );
