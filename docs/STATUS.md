@@ -5,7 +5,7 @@ Last updated: 2026-12-02. Honest record of what works, what is mocked, and known
 ## Works
 - App shell: brand theme (teal/amber/cream/charcoal, Plus Jakarta Sans registered at weights 200-800 with italics, large type scale, 56 dp button minimum), go_router, Hive init, debug-only logger.
 - Release APK builds locally on Flutter 3.47.9 with app id `id.bangkyt.app`, including `camera` and `google_mlkit_pose_detection` (91.1 MB at the time, when `minSdk` was still 24). `minSdk` is now **28** (Android 9), see the hand engine section.
-- CI (format, analyze, test, release APK) and tag-triggered release workflow are defined. Neither has run on GitHub yet.
+- CI (format, analyze, test, hand model fetch, release APK) ran green on GitHub for `main` at `bfabdc7` (2026-12-02, about 12 minutes), so fetching the hand model on CI works. The tag-triggered release workflow (`v*` tags) is defined but has never run.
 - Global widgets (`core/widgets`): MainButton, MainTextField, MainAppBar, NavBar, HomeShell, ExerciseCard, FeedbackBanner, StatusChip, EmptyState, LoadingView, each with widget tests. Bottom nav has three tabs.
 - Debug-only widget gallery at `/debug/widgets` (button on Hari ini). Checked that the route and its strings are absent from the release `libapp.so`.
 
